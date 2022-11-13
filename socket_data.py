@@ -14,10 +14,10 @@ class socket_data:
         self.server_username = 's1'
         self.server_password = 'p1'
         self.server_ip = '127.0.0.1'
-        self.server_port = 5131
+        self.server_port = 35121
         self.sock = None
-        self.rfifo = None
-        self.wfifo = None
+        self.rfifo = bytearray()
+        self.wfifo = bytearray()
         self.eof = False
         self.state = self.STATE_START
         self.client = client
@@ -30,23 +30,24 @@ class socket_data:
             family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
         self.sock.connect((self.server_ip, self.server_port))
         self.sock.setblocking(False)
-        self.rfifo = bytearray()
-        self.wfifo = bytearray()
+        self.rfifo.clear()
+        self.wfifo.clear()
         self.state = self.STATE_CONNECTING
-    
+
     def close(self):
         print('Closing connection to server')
         self.sock.close()
         self.sock = None
         self.rfifo = None
         self.wfifo = None
+        self.eof = True
 
     def recv_to_fifo(self, length=1024):
         if not self.sock:
             return -1
 
         data = self.sock.recv(length, 0)
-        
+
         if not data:
             print('recv_to_fifo: Server closed connection')
             self.eof = True
@@ -59,12 +60,12 @@ class socket_data:
     def send_from_fifo(self):
         if not self.sock:
             return -1
-        
+
         if len(self.wfifo) == 0:
             return 0
         print('Sent packet')
         length = self.sock.send(self.wfifo, 0)
-        
+
         if length < 0:
             print('send_from_fifo: Server closed connection')
             self.eof = True
@@ -72,13 +73,13 @@ class socket_data:
 
         if length > 0:
             self.wfifo = self.wfifo[length:]
-        
+
         return 0
 
     def parse_fifo(self):
         if not self.sock:
             return -1
-            
+
         while len(self.rfifo) >= 2:
             cmd = Packet.parse_header(self.rfifo[:2])
             print(format(cmd, '#06x'))
@@ -98,7 +99,7 @@ class socket_data:
             print(plen)
             if plen > dlen:
                 return 0
-            
+
             pkt = cls(self.rfifo[:plen])
             print(pkt.get_data(as_string=True))
             if pkt.parse(self):
@@ -113,19 +114,20 @@ class socket_data:
         print(packet.get_data(as_string=True, pack=False))
         self.wfifo.extend(data)
 
-
     def do_sockets(self):
         print('Doing sockets')
         if self.eof:
             self.close()
-        
+            print('Socket is closed, ignore')
+            return
+
         self.send_from_fifo()
         rfd, _, _ = select.select([self.sock], [], [], 0)
 
         for fd in rfd:
             if fd == self.sock:
                 self.recv_to_fifo()
-        
+
         self.send_from_fifo()
 
         self.parse_fifo()

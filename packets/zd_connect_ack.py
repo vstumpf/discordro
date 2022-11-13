@@ -2,15 +2,16 @@ import struct
 import socket
 from . import ZDPacket
 
+
 class zd_connect_ack(ZDPacket):
-    header = 0xe02
+    header = 0xd02
     fmt = '<Hb'
-    
+
     def __init__(self, data):
         self.err_code = None
         self.data = data
         self.unpack()
-    
+
     def unpack(self):
         _, self.err_code = struct.unpack(self.fmt, self.data)
 

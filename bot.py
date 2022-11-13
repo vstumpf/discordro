@@ -5,7 +5,10 @@ from socket_data import socket_data
 from packets import dz_msg_to_channel, dz_connect
 import time
 
-client = discord.Client()
+intents = discord.Intents.default()
+intents.message_content = True
+
+client = discord.Client(intents=intents)
 sd = socket_data(client, channels)
 sd.connect()
 
@@ -38,15 +41,17 @@ async def check_sockets():
         print('checked sockets')
         await asyncio.sleep(.3)
 
+
 @client.event
 async def on_ready():
     print('We have logged in as {0.user}'.format(client))
+
 
 @client.event
 async def on_message(message):
     if message.author == client.user:
         return
-    
+
     for ch in channels:
         if message.channel.id == ch['id']:
             pkt = dz_msg_to_channel()

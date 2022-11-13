@@ -12,7 +12,7 @@ def rem_uni(s):
 
 
 class dz_msg_to_channel(DZPacket):
-    header = 0xe03
+    header = 0xd03
     fmt = '<HH20s24s%ss'
     fmt_len = -1
 

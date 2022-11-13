@@ -7,6 +7,7 @@
 #include <sys/ioctl.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#include <sys/select.h>
 
 const char* error_msg(void)
 {
