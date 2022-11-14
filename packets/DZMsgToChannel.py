@@ -10,7 +10,7 @@ def rem_uni(s: str) -> str:
     return ''.join(filter(lambda x: x in printable, s))
 
 
-class dz_msg_to_channel(DZPacket):
+class DZMsgToChannel(DZPacket):
     header = 0xd03
     fmt = '<HH20s24s%ss'
     fmt_len = -1

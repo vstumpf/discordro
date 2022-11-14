@@ -6,7 +6,7 @@ from . import ZDPacket
 logger = logging.getLogger('zd_connect_ack')
 
 
-class zd_msg_to_discord(ZDPacket):
+class ZDMsgToDiscord(ZDPacket):
     header = 0xd04
     fmt = '<HH20s%ds'
     fmt_len = -1

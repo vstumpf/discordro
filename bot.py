@@ -5,8 +5,8 @@ import time
 import discord
 
 from config import *
-from packets import dz_connect, dz_msg_to_channel
-from socket_data import socket_data
+from packets import DZConnect, DZMsgToChannel
+from SocketData import SocketData
 
 logger = logging.getLogger('discord')
 logger.setLevel(logging.INFO)
@@ -19,10 +19,10 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 client = discord.Client(intents=intents)
-sd = socket_data(client, channels)
+sd = SocketData(client, channels)
 sd.connect()
 
-login_pkt = dz_connect()
+login_pkt = DZConnect()
 login_pkt.set_username(server_username)
 login_pkt.set_password(server_password)
 login_pkt.set_ip(server_ip)
@@ -66,7 +66,7 @@ async def on_message(message: discord.Message):
 
     for ch in channels:
         if message.channel.id == ch['id']:
-            pkt = dz_msg_to_channel()
+            pkt = DZMsgToChannel()
             pkt.set_channel(ch['name'])
             pkt.set_message(message.content)
             pkt.set_username(message.author.name, message.author.discriminator)

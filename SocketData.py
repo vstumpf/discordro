@@ -9,7 +9,7 @@ from packets import Packet, zd_packet_dict, dz_packet_dict
 logger = logging.getLogger("socketdata")
 
 
-class socket_data:
+class SocketData:
     STATE_START = 0
     STATE_CONNECTING = 1
     STATE_CONNECTED = 2

@@ -6,7 +6,7 @@ from . import ZDPacket
 logger = logging.getLogger('zd_connect_ack')
 
 
-class zd_connect_ack(ZDPacket):
+class ZDConnectAck(ZDPacket):
     header = 0xd02
     fmt = '<Hb'
 

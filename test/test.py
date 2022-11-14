@@ -5,7 +5,7 @@ import socket
 import time
 import select
 from queue import Queue
-from socket_data import socket_data
+from SocketData import SocketData
 
 pkt = dz_connect()
 
@@ -15,11 +15,11 @@ pkt.set_username('s1')
 pkt.set_password('p1')
 pkt.set_ip()
 pkt.set_port(5131)
-#pkt.pack()
+# pkt.pack()
 data = pkt.get_data()
 
 
-sd = socket_data()
+sd = SocketData()
 sd.connect()
 sd.send_packet(pkt)
 sd.do_sockets()

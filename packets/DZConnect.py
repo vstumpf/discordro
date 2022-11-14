@@ -4,7 +4,7 @@ from typing import Union
 from packets import DZPacket
 
 
-class dz_connect(DZPacket):
+class DZConnect(DZPacket):
     fmt = '<H24s24slH'
     header = 0x0d01
 
