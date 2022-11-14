@@ -1,6 +1,9 @@
+import logging
 import struct
 import socket
 from . import ZDPacket
+
+logger = logging.getLogger('zd_connect_ack')
 
 
 class zd_connect_ack(ZDPacket):
@@ -18,9 +21,9 @@ class zd_connect_ack(ZDPacket):
     def parse(self, sd):
         if self.err_code:
             sd.state = sd.STATE_DISCONNECTED
-            print(f'Server rejected connection! Bad!')
+            logger.info(f'Server rejected connection! Bad!')
             return 1
         else:
             sd.state = sd.STATE_CONNECTED
-            print(f'Server accepted connection! Good!')
+            logger.info(f'Server accepted connection! Good!')
             return 0

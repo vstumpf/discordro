@@ -1,7 +1,10 @@
 import socket
 import select
 import struct
+import logging
 from packets import Packet, zd_packet_dict, dz_packet_dict
+
+logger = logging.getLogger("socketdata")
 
 
 class socket_data:
@@ -35,7 +38,7 @@ class socket_data:
         self.state = self.STATE_CONNECTING
 
     def close(self):
-        print('Closing connection to server')
+        logger.info('Closing connection to server')
         self.sock.close()
         self.sock = None
         self.rfifo = None
@@ -49,7 +52,7 @@ class socket_data:
         data = self.sock.recv(length, 0)
 
         if not data:
-            print('recv_to_fifo: Server closed connection')
+            logger.error('recv_to_fifo: Server closed connection')
             self.eof = True
             return -1
 
@@ -63,11 +66,11 @@ class socket_data:
 
         if len(self.wfifo) == 0:
             return 0
-        print('Sent packet')
+        logger.debug('Sent packet')
         length = self.sock.send(self.wfifo, 0)
 
         if length < 0:
-            print('send_from_fifo: Server closed connection')
+            logger.error('send_from_fifo: Server closed connection')
             self.eof = True
             return -1
 
@@ -82,26 +85,26 @@ class socket_data:
 
         while len(self.rfifo) >= 2:
             cmd = Packet.parse_header(self.rfifo[:2])
-            print(format(cmd, '#06x'))
+            logger.debug(format(cmd, '#06x'))
             dlen = len(self.rfifo)
-            print(dlen)
+            logger.debug(dlen)
             cls = zd_packet_dict[cmd]
-            print(cls)
+            logger.debug(cls)
             plen = cls.get_fmt_len()
-            print(plen)
+            logger.debug(plen)
 
             if plen == -1:
-                print('variable len!')
+                logger.debug('variable len!')
                 if dlen <= 4:
                     return 0
                 plen = cls.get_var_len_buffer(self.rfifo)
 
-            print(plen)
+            logger.debug(plen)
             if plen > dlen:
                 return 0
 
             pkt = cls(self.rfifo[:plen])
-            print(pkt.get_data(as_string=True))
+            logger.debug(pkt.get_data(as_string=True))
             if pkt.parse(self):
                 self.eof = True
 
@@ -110,15 +113,15 @@ class socket_data:
 
     def send_packet(self, packet, pack=True):
         data = packet.get_data(pack=pack)
-        print('Sending packet!')
-        print(packet.get_data(as_string=True, pack=False))
+        logger.debug('Sending packet!')
+        logger.debug(packet.get_data(as_string=True, pack=False))
         self.wfifo.extend(data)
 
     def do_sockets(self):
-        print('Doing sockets')
+        logger.debug('Doing sockets')
         if self.eof:
             self.close()
-            print('Socket is closed, ignore')
+            logger.debug('Socket is closed, ignore')
             return
 
         self.send_from_fifo()
@@ -131,4 +134,4 @@ class socket_data:
         self.send_from_fifo()
 
         self.parse_fifo()
-        print('Done sockets')
+        logger.debug('Done sockets')

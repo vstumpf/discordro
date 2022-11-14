@@ -4,6 +4,14 @@ from config import *
 from socket_data import socket_data
 from packets import dz_msg_to_channel, dz_connect
 import time
+import logging
+
+logger = logging.getLogger('discord')
+logger.setLevel(logging.INFO)
+
+discord.utils.setup_logging(level=logging.INFO)
+
+logger.debug("HI!")
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -20,7 +28,7 @@ login_pkt.set_port(server_port)
 sd.send_packet(login_pkt)
 
 while sd.state == sd.STATE_CONNECTING:
-    print('attempting connection!')
+    logger.debug('attempting connection!')
     sd.do_sockets()
     time.sleep(1)
 
@@ -28,23 +36,23 @@ while sd.state == sd.STATE_CONNECTING:
 async def check_sockets():
     await client.wait_until_ready()
     while not client.is_closed():
-        print('checking sockets')
+        logger.debug('checking sockets')
         sd.do_sockets()
         for ch in sd.channels:
-            print('checking channel')
+            logger.debug('checking channel')
             chn = client.get_channel(ch['id'])
-            print(ch)
+            logger.debug(ch)
             for m in ch['messages']:
-                print(m)
+                logger.debug(m)
                 await chn.send(m)
             ch['messages'] = []
-        print('checked sockets')
-        await asyncio.sleep(.3)
+        logger.debug('checked sockets')
+        await asyncio.sleep(5)
 
 
 @client.event
 async def on_ready():
-    print('We have logged in as {0.user}'.format(client))
+    logger.info('We have logged in to Discord as {0.user}'.format(client))
 
 
 @client.event
@@ -62,5 +70,9 @@ async def on_message(message):
             break
 
 
-client.bg_task = client.loop.create_task(check_sockets())
-client.run(client_token)
+async def main():
+    async with client:
+        client.loop.create_task(check_sockets())
+        await client.start(client_token)
+
+asyncio.run(main())

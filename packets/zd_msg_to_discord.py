@@ -1,6 +1,9 @@
+import logging
 import struct
 import socket
 from . import ZDPacket
+
+logger = logging.getLogger('zd_connect_ack')
 
 
 class zd_msg_to_discord(ZDPacket):
@@ -13,7 +16,6 @@ class zd_msg_to_discord(ZDPacket):
         self.message = None
         self.data = data
         self.my_fmt = self.fmt % (self.get_var_len_buffer(data) - 24)
-        print(self.my_fmt)
         self.unpack()
 
     def unpack(self):
@@ -23,19 +25,13 @@ class zd_msg_to_discord(ZDPacket):
 
     def parse(self, sd):
         if not self.channel:
-            print('No channel?')
             return 1
         if not self.message:
-            print('No message?')
             return 1
 
-        print(f'Good packet! Channel: [{self.channel}] | Message:')
-        print(self.message)
+        logger.debug(f'Good packet! Channel: [{self.channel}] | Message: {self.message}')
         for ch in sd.channels:
-            print(ch)
             if ch['name'] == self.channel:
-                print('they\'re the same!')
                 ch['messages'].append(self.message)
-                print(ch)
                 # sd.client.get_channel(ch['id']).send(self.message)
                 break

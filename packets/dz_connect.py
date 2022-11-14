@@ -33,7 +33,6 @@ class dz_connect(DZPacket):
         if not ip:
             ip = socket.gethostbyname(socket.gethostname())
         self.ip = struct.unpack("<I", socket.inet_aton(ip))[0]
-        print(self.ip)
 
     def set_port(self, port):
         self.port = port
