@@ -1,7 +1,8 @@
 from __future__ import annotations
-from typing import Type
-from . import *
 
+from typing import Type
+
+from . import *
 
 dz_packet_dict: dict[int, Type[DZPacket]] = {
     DZConnect.header: DZConnect,

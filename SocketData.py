@@ -1,10 +1,12 @@
-import socket
-import select
-import struct
 import logging
-import discord
+import select
+import socket
+import struct
 from typing import Any, Iterable, Union
-from packets import Packet, zd_packet_dict, dz_packet_dict
+
+import discord
+
+from packets import Packet, dz_packet_dict, zd_packet_dict
 
 logger = logging.getLogger("socketdata")
 

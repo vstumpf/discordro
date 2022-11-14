@@ -1,6 +1,6 @@
 import logging
 import struct
-import socket
+
 from . import ZDPacket
 
 logger = logging.getLogger('zd_connect_ack')

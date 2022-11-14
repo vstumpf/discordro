@@ -1,5 +1,6 @@
-import struct
 import string
+import struct
+
 from . import DZPacket
 
 printable = set(string.printable)

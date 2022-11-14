@@ -1,7 +1,7 @@
+import struct
 from abc import ABC, abstractmethod
 from binascii import hexlify
 from typing import Union
-import struct
 
 
 class Packet(ABC):
