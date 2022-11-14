@@ -1,10 +1,12 @@
-import discord
 import asyncio
-from config import *
-from socket_data import socket_data
-from packets import dz_msg_to_channel, dz_connect
-import time
 import logging
+import time
+
+import discord
+
+from config import *
+from packets import dz_connect, dz_msg_to_channel
+from socket_data import socket_data
 
 logger = logging.getLogger('discord')
 logger.setLevel(logging.INFO)
@@ -41,6 +43,8 @@ async def check_sockets():
         for ch in sd.channels:
             logger.debug('checking channel')
             chn = client.get_channel(ch['id'])
+            if not chn or not isinstance(chn, discord.TextChannel):
+                break
             logger.debug(ch)
             for m in ch['messages']:
                 logger.debug(m)
@@ -56,7 +60,7 @@ async def on_ready():
 
 
 @client.event
-async def on_message(message):
+async def on_message(message: discord.Message):
     if message.author == client.user:
         return
 

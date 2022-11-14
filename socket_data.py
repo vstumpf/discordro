@@ -2,6 +2,8 @@ import socket
 import select
 import struct
 import logging
+import discord
+from typing import Any, Iterable, Union
 from packets import Packet, zd_packet_dict, dz_packet_dict
 
 logger = logging.getLogger("socketdata")
@@ -13,12 +15,12 @@ class socket_data:
     STATE_CONNECTED = 2
     STATE_DISCONNECTED = 3
 
-    def __init__(self, client, channels):
+    def __init__(self, client: discord.Client, channels: Iterable[Any]):
         self.server_username = 's1'
         self.server_password = 'p1'
         self.server_ip = '127.0.0.1'
         self.server_port = 35121
-        self.sock = None
+        self.sock: Union[socket.socket, None] = None
         self.rfifo = bytearray()
         self.wfifo = bytearray()
         self.eof = False
@@ -38,12 +40,9 @@ class socket_data:
         self.state = self.STATE_CONNECTING
 
     def close(self):
-        logger.info('Closing connection to server')
-        self.sock.close()
-        self.sock = None
-        self.rfifo = None
-        self.wfifo = None
-        self.eof = True
+        if self.sock:
+            logger.info('Closing connection to server')
+            self.sock.close()
 
     def recv_to_fifo(self, length=1024):
         if not self.sock:
@@ -60,7 +59,7 @@ class socket_data:
 
         return 0
 
-    def send_from_fifo(self):
+    def send_from_fifo(self) -> int:
         if not self.sock:
             return -1
 
@@ -79,7 +78,7 @@ class socket_data:
 
         return 0
 
-    def parse_fifo(self):
+    def parse_fifo(self) -> int:
         if not self.sock:
             return -1
 

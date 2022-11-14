@@ -1,12 +1,11 @@
 import struct
-import socket
 import string
 from . import DZPacket
 
 printable = set(string.printable)
 
 
-def rem_uni(s):
+def rem_uni(s: str) -> str:
     """Remove unprintable characters"""
     return ''.join(filter(lambda x: x in printable, s))
 
@@ -17,22 +16,22 @@ class dz_msg_to_channel(DZPacket):
     fmt_len = -1
 
     def __init__(self):
-        self.pkt_len = None
-        self.channel = None
-        self.username = None
-        self.message = None
-        self.my_fmt = None
+        self.pkt_len: int = 0
+        self.channel: bytes = b''
+        self.username: bytes = b''
+        self.message: bytes = b''
+        self.my_fmt: str = ''
 
-    def pack(self):
+    def pack(self) -> bytes:
         self.pkt_len = 2 + 2 + 20 + 24 + len(self.message) + 1
         self.my_fmt = self.fmt % (len(self.message) + 1)
         self.data = struct.pack(
             self.my_fmt, self.header, self.pkt_len, self.channel, self.username, self.message)
         return self.data
 
-    def set_username(self, username, discriminator):
-        username = rem_uni(username).encode('ascii')
-        discriminator = discriminator.encode('ascii')
+    def set_username(self, uname: str, discri: str) -> None:
+        username = rem_uni(uname).encode('ascii')
+        discriminator = discri.encode('ascii')
 
         # truncate username to 18
         username = username[:18] + '#'.encode('ascii') + discriminator
@@ -40,14 +39,14 @@ class dz_msg_to_channel(DZPacket):
             raise RuntimeError('Username must be no more than 23 characters')
         self.username = username
 
-    def set_message(self, message):
-        message = rem_uni(message).encode('ascii')
+    def set_message(self, msg: str) -> None:
+        message = rem_uni(msg).encode('ascii')
         if len(message) > 254:
             raise RuntimeError('Message must be no more than 254 characters')
         self.message = message
 
-    def set_channel(self, channel):
-        channel = rem_uni(channel).encode('ascii')
+    def set_channel(self, chn: str) -> None:
+        channel = rem_uni(chn).encode('ascii')
         if len(channel) > 19:
             raise RuntimeError('Channel must be no more than 19 characters')
         self.channel = channel

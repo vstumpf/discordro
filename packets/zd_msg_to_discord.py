@@ -11,19 +11,19 @@ class zd_msg_to_discord(ZDPacket):
     fmt = '<HH20s%ds'
     fmt_len = -1
 
-    def __init__(self, data):
-        self.channel = None
-        self.message = None
-        self.data = data
-        self.my_fmt = self.fmt % (self.get_var_len_buffer(data) - 24)
+    def __init__(self, data: bytearray):
+        super().__init__(data)
+        self.channel: str = ''
+        self.message: str = ''
+        self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 24)
         self.unpack()
 
-    def unpack(self):
-        _, _, self.channel, self.message = struct.unpack(self.my_fmt, self.data)
-        self.channel = self.channel.split(b'\0', 1)[0].decode('utf8')
-        self.message = self.message.split(b'\0', 1)[0].decode('utf8')
+    def unpack(self) -> None:
+        _, _, channel, message = struct.unpack(self.my_fmt, self.data)
+        self.channel = channel.split(b'\0', 1)[0].decode('utf8')
+        self.message = message.split(b'\0', 1)[0].decode('utf8')
 
-    def parse(self, sd):
+    def parse(self, sd) -> int:
         if not self.channel:
             return 1
         if not self.message:
@@ -35,3 +35,4 @@ class zd_msg_to_discord(ZDPacket):
                 ch['messages'].append(self.message)
                 # sd.client.get_channel(ch['id']).send(self.message)
                 break
+        return 0

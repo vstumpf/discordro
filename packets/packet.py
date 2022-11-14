@@ -1,46 +1,47 @@
 from abc import ABC, abstractmethod
 from binascii import hexlify
+from typing import Union
 import struct
 
 
 class Packet(ABC):
-    header = None
-    fmt = None
-    fmt_len = None
+    header: int = 0
+    fmt: str = ''
+    fmt_len: int = 0
 
     def __init__(self):
-        self.data = None
+        self.data: bytes = b''
 
-    def get_header(self, *, as_string=False):
+    def get_header(self, *, as_string=False) -> Union[int, str]:
         if as_string:
             return format(self.header, '#06x')
         return self.header
 
     @classmethod
-    def parse_header(cls, buffer):
+    def parse_header(cls, buffer) -> int:
         return struct.unpack('<H', buffer)[0]
 
-    def get_data(self, *, as_string=False):
+    def get_data(self, *, as_string=False) -> Union[bytes, str]:
         if as_string:
             return self.data_str(self.data)
         return self.data
 
     @classmethod
-    def get_var_len_buffer(self, buffer):
+    def get_var_len_buffer(cls, buffer: bytes) -> int:
         return struct.unpack('<HH', buffer[:4])[1]
 
-    def get_var_len(self):
+    def get_var_len(self) -> int:
         return self.get_var_len_buffer(self.data)
 
     @staticmethod
-    def iscntrl(c):
+    def iscntrl(c) -> bool:
         # c = ord(c)
         if (c >= 0 and c <= 0x1f) or c == 0x7f:
             return True
         return False
 
     @staticmethod
-    def data_str(buffer):
+    def data_str(buffer) -> str:
         i = 0
         s = ''
         s += '    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n'
@@ -62,10 +63,10 @@ class Packet(ABC):
 
 class DZPacket(Packet):
     @abstractmethod
-    def pack(self):
+    def pack(self) -> bytes:
         pass
 
-    def get_data(self, *, as_string=False, pack=True):
+    def get_data(self, *, as_string=False, pack=True) -> Union[bytes, str]:
         if pack:
             self.pack()
         if as_string:
@@ -74,21 +75,25 @@ class DZPacket(Packet):
 
 
 class ZDPacket(Packet):
+
+    def __init__(self, data: bytearray):
+        self.data: bytearray = data
+
     @abstractmethod
-    def unpack(self):
+    def unpack(self) -> None:
         pass
 
     @abstractmethod
-    def parse(self, sd):
+    def parse(self, sd) -> int:
         pass
 
-    def get_data(self, *, as_string=False):
+    def get_data(self, *, as_string=False) -> Union[bytes, str]:
         if as_string:
             return self.data_str(self.data)
         return self.data
 
     @classmethod
-    def get_fmt_len(self):
-        if self.fmt_len == -1:
-            return self.fmt_len
-        return struct.calcsize(self.fmt)
+    def get_fmt_len(cls) -> int:
+        if cls.fmt_len == -1:
+            return cls.fmt_len
+        return struct.calcsize(cls.fmt)
