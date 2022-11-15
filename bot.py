@@ -8,6 +8,13 @@ from config import *
 from packets import DZConnect, DZMsgToChannel
 from SocketData import SocketData
 
+# logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
+#                     datefmt='%Y-%m-%d:%H:%M:%S',
+#                     level=logging.INFO)
+
+# logging.Formatter('%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
+#                   '%Y-%m-%d:%H:%M:%S')
+
 logger = logging.getLogger('discord')
 logger.setLevel(logging.INFO)
 
@@ -19,14 +26,12 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 client = discord.Client(intents=intents)
-sd = SocketData(client, channels)
-sd.connect()
+sd = SocketData(client=client, channels=channels)
+sd.connect(server_ip=server_ip, server_port=server_port)
 
 login_pkt = DZConnect()
 login_pkt.set_username(server_username)
 login_pkt.set_password(server_password)
-login_pkt.set_ip(server_ip)
-login_pkt.set_port(server_port)
 sd.send_packet(login_pkt)
 
 while sd.state == sd.STATE_CONNECTING:

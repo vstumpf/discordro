@@ -3,7 +3,7 @@ import struct
 
 from . import ZDPacket
 
-logger = logging.getLogger('zd_connect_ack')
+logger = logging.getLogger(__name__)
 
 
 class ZDMsgToDiscord(ZDPacket):

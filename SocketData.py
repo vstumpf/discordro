@@ -6,7 +6,7 @@ from typing import Any, Iterable, Union
 
 import discord
 
-from packets import Packet, dz_packet_dict, zd_packet_dict
+from packets import DZPacket, Packet, dz_packet_dict, zd_packet_dict
 
 logger = logging.getLogger("socketdata")
 
@@ -17,12 +17,8 @@ class SocketData:
     STATE_CONNECTED = 2
     STATE_DISCONNECTED = 3
 
-    def __init__(self, client: discord.Client, channels: Iterable[Any]):
-        self.server_username = 's1'
-        self.server_password = 'p1'
-        self.server_ip = '127.0.0.1'
-        self.server_port = 35121
-        self.sock: Union[socket.socket, None] = None
+    def __init__(self, *, client: discord.Client, channels: Iterable[Any]):
+        self.sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
         self.rfifo = bytearray()
         self.wfifo = bytearray()
         self.eof = False
@@ -32,10 +28,8 @@ class SocketData:
         for ch in self.channels:
             ch['messages'] = []
 
-    def connect(self):
-        self.sock = socket.socket(
-            family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
-        self.sock.connect((self.server_ip, self.server_port))
+    def connect(self, *, server_ip: str, server_port: int):
+        self.sock.connect((server_ip, server_port))
         self.sock.setblocking(False)
         self.rfifo.clear()
         self.wfifo.clear()
@@ -112,10 +106,10 @@ class SocketData:
             self.rfifo = self.rfifo[plen:]
         return 0
 
-    def send_packet(self, packet, pack=True):
+    def send_packet(self, packet: DZPacket, pack=True):
         data = packet.get_data(pack=pack)
         logger.debug('Sending packet!')
-        logger.debug(packet.get_data(as_string=True, pack=False))
+        logger.debug(f'Packet len is {len(data)}\n {packet.get_data(as_string=True, pack=False)}')
         self.wfifo.extend(data)
 
     def do_sockets(self):
