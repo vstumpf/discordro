@@ -43,12 +43,10 @@ class Packet(ABC):
     @staticmethod
     def data_str(buffer) -> str:
         i = 0
-        s = ''
-        s += '    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n'
+        s = '    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n'
         asc = ''
         buf = ''
         for i in range(len(buffer)):
-
             c = buffer[i]
             asc += '.' if Packet.iscntrl(c) else str(chr(c))
             buf += '%02X ' % c
@@ -66,12 +64,15 @@ class DZPacket(Packet):
     def pack(self) -> bytes:
         pass
 
-    def get_data(self, *, as_string=False, pack=True) -> Union[bytes, str]:
+    def get_data(self, *, pack=True) -> bytes:
         if pack:
             self.pack()
-        if as_string:
-            return self.data_str(self.data)
         return self.data
+
+    def get_datastr(self, *, pack=True) -> str:
+        if pack:
+            self.pack()
+        return self.data_str(self.data)
 
 
 class ZDPacket(Packet):
@@ -87,10 +88,11 @@ class ZDPacket(Packet):
     def parse(self, sd) -> int:
         pass
 
-    def get_data(self, *, as_string=False) -> Union[bytes, str]:
-        if as_string:
-            return self.data_str(self.data)
+    def get_data(self) -> bytes:
         return self.data
+
+    def get_datastr(self) -> str:
+        return self.data_str(self.data)
 
     @classmethod
     def get_fmt_len(cls) -> int:

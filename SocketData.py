@@ -99,7 +99,7 @@ class SocketData:
                 return 0
 
             pkt = cls(self.rfifo[:plen])
-            logger.debug(pkt.get_data(as_string=True))
+            logger.debug(pkt.get_datastr())
             if pkt.parse(self):
                 self.eof = True
 
@@ -109,7 +109,7 @@ class SocketData:
     def send_packet(self, packet: DZPacket, pack=True):
         data = packet.get_data(pack=pack)
         logger.debug('Sending packet!')
-        logger.debug(f'Packet len is {len(data)}\n {packet.get_data(as_string=True, pack=False)}')
+        logger.debug(f'Packet len is {len(data)}\n {packet.get_datastr(pack=False)}')
         self.wfifo.extend(data)
 
     def do_sockets(self):
