@@ -22,7 +22,7 @@ class SocketData:
         self.rfifo = bytearray()
         self.wfifo = bytearray()
         self.eof = False
-        self.state = self.STATE_START
+        self.state = SocketData.STATE_START
         self.client = client
         self.channels = channels
         for ch in self.channels:
@@ -33,14 +33,14 @@ class SocketData:
         self.sock.setblocking(False)
         self.rfifo.clear()
         self.wfifo.clear()
-        self.state = self.STATE_CONNECTING
+        self.state = SocketData.STATE_CONNECTING
 
     def close(self):
         if self.sock:
             logger.info('Closing connection to server')
             self.sock.close()
 
-    def recv_to_fifo(self, length=1024):
+    def recv_to_fifo(self, length=1024) -> int:
         if not self.sock:
             return -1
 

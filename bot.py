@@ -34,7 +34,7 @@ login_pkt.set_username(server_username)
 login_pkt.set_password(server_password)
 sd.send_packet(login_pkt)
 
-while sd.state == sd.STATE_CONNECTING:
+while sd.state == SocketData.STATE_CONNECTING:
     logger.debug('attempting connection!')
     sd.do_sockets()
     time.sleep(1)
