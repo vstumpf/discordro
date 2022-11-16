@@ -21,11 +21,6 @@ class Packet(ABC):
     def parse_header(cls, buffer) -> int:
         return struct.unpack('<H', buffer)[0]
 
-    def get_data(self, *, as_string=False) -> Union[bytes, str]:
-        if as_string:
-            return self.data_str(self.data)
-        return self.data
-
     @classmethod
     def get_var_len_buffer(cls, buffer: bytes) -> int:
         return struct.unpack('<HH', buffer[:4])[1]
@@ -41,7 +36,7 @@ class Packet(ABC):
         return False
 
     @staticmethod
-    def data_str(buffer) -> str:
+    def data_str(buffer: bytes) -> str:
         i = 0
         s = '    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n'
         asc = ''
