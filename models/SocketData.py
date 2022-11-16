@@ -33,12 +33,13 @@ class SocketData:
     def connect(self, *, server_ip: str, server_port: int):
         if self.state == SocketData.STATE_DISCONNECTED:
             # then this was a closed socket, we need to re-open
-            self.sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
             logger.debug("recreating socket")
+            self.sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
         self.sock.connect((server_ip, server_port))
         self.sock.setblocking(False)
         self.rfifo.clear()
         self.wfifo.clear()
+        self.eof = False
         self.state = SocketData.STATE_CONNECTING
 
     def close(self):
@@ -69,9 +70,9 @@ class SocketData:
 
         if len(self.wfifo) == 0:
             return 0
-        logger.debug('Sent packet')
+        logger.debug('Sending packet')
         length = self.sock.send(self.wfifo, 0)
-
+        logger.debug(f'Sent {length} bytes')
         if length < 0:
             logger.error('send_from_fifo: Server closed connection')
             self.eof = True
@@ -110,14 +111,15 @@ class SocketData:
             logger.debug(pkt.get_datastr())
             if pkt.parse(self.ro):
                 self.eof = True
+                return 1
 
             self.rfifo = self.rfifo[plen:]
         return 0
 
     def send_packet(self, packet: DZPacket, pack=True):
         data = packet.get_data(pack=pack)
-        logger.debug('Sending packet!')
-        logger.debug(f'Packet len is {len(data)}\n {packet.get_datastr(pack=False)}')
+        # logger.debug('Sending packet!')
+        # logger.debug(f'Packet len is {len(data)}\n {packet.get_datastr(pack=False)}')
         self.wfifo.extend(data)
 
     def do_sockets(self):
@@ -127,14 +129,25 @@ class SocketData:
             logger.debug('Socket is closed, ignore')
             return
 
-        self.send_from_fifo()
+        if self.send_from_fifo():
+            self.on_eof()
+            return
+
         rfd, _, _ = select.select([self.sock], [], [], 0)
 
         for fd in rfd:
             if fd == self.sock:
-                self.recv_to_fifo()
+                if self.recv_to_fifo():
+                    self.on_eof()
+                    return
 
-        self.send_from_fifo()
+        if self.send_from_fifo():
+            self.on_eof()
+            return
 
         self.parse_fifo()
         logger.debug('Done sockets')
+
+    def on_eof(self):
+        self.close()
+        logger.debug('Socket received EOF, close')

@@ -3,9 +3,10 @@ import logging
 
 import discord
 
-from .SocketData import SocketData
 import config
 from packets import DZConnect
+
+from .SocketData import SocketData
 
 logger = logging.getLogger(__name__)
 
@@ -23,13 +24,16 @@ class ROServer:
         self.client = client
 
     def connect(self) -> None:
-        self.sd.connect(server_ip=config.server_ip, server_port=config.server_port)
+        try:
+            self.sd.connect(server_ip=config.server_ip, server_port=config.server_port)
+        except Exception:
+            logger.exception("Failed to connect to server")
         login_pkt = DZConnect()
         login_pkt.set_username(self.username)
         login_pkt.set_password(self.password)
         self.sd.send_packet(login_pkt)
 
-    def load_config(self, ) -> None:
+    def load_config(self) -> None:
         self.channels = config.channels
         for ch in self.channels:
             ch['messages'] = []
