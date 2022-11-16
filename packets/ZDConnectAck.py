@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 import logging
 import struct
+from typing import TYPE_CHECKING
 
 from . import ZDPacket
+
+if TYPE_CHECKING:
+    from models.ROServer import ROServer
 
 logger = logging.getLogger('zd_connect_ack')
 
@@ -18,12 +24,12 @@ class ZDConnectAck(ZDPacket):
     def unpack(self) -> None:
         _, self.err_code = struct.unpack(self.fmt, self.data)
 
-    def parse(self, sd) -> int:
+    def parse(self, ro: ROServer) -> int:
         if self.err_code:
-            sd.state = sd.STATE_DISCONNECTED
+            ro.sd.state = ro.sd.STATE_DISCONNECTED
             logger.info(f'Server rejected connection! Bad!')
             return 1
 
-        sd.state = sd.STATE_CONNECTED
+        ro.sd.state = ro.sd.STATE_CONNECTED
         logger.info(f'Server accepted connection! Good!')
         return 0

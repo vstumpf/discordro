@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 import logging
 import select
 import socket
 import struct
-from typing import Any, Iterable, Union
+from typing import TYPE_CHECKING, Any, Iterable, Union
 
 import discord
 
-from packets import DZPacket, Packet, dz_packet_dict, zd_packet_dict
+if TYPE_CHECKING:
+    from .ROServer import ROServer
 
-logger = logging.getLogger("socketdata")
+from packets import DZPacket, Packet, zd_packet_dict
+
+logger = logging.getLogger(__name__)
 
 
 class SocketData:
@@ -17,18 +22,19 @@ class SocketData:
     STATE_CONNECTED = 2
     STATE_DISCONNECTED = 3
 
-    def __init__(self, *, client: discord.Client, channels: Iterable[Any]):
+    def __init__(self, *, ro: ROServer):
         self.sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
         self.rfifo = bytearray()
         self.wfifo = bytearray()
         self.eof = False
         self.state = SocketData.STATE_START
-        self.client = client
-        self.channels = channels
-        for ch in self.channels:
-            ch['messages'] = []
+        self.ro = ro
 
     def connect(self, *, server_ip: str, server_port: int):
+        if self.state == SocketData.STATE_DISCONNECTED:
+            # then this was a closed socket, we need to re-open
+            self.sock = socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM, proto=0)
+            logger.debug("recreating socket")
         self.sock.connect((server_ip, server_port))
         self.sock.setblocking(False)
         self.rfifo.clear()
@@ -36,9 +42,11 @@ class SocketData:
         self.state = SocketData.STATE_CONNECTING
 
     def close(self):
-        if self.sock:
-            logger.info('Closing connection to server')
-            self.sock.close()
+        if self.state == SocketData.STATE_DISCONNECTED:
+            return
+        logger.info('Closing connection to server')
+        self.sock.close()
+        self.state = SocketData.STATE_DISCONNECTED
 
     def recv_to_fifo(self, length=1024) -> int:
         if not self.sock:
@@ -100,7 +108,7 @@ class SocketData:
 
             pkt = cls(self.rfifo[:plen])
             logger.debug(pkt.get_datastr())
-            if pkt.parse(self):
+            if pkt.parse(self.ro):
                 self.eof = True
 
             self.rfifo = self.rfifo[plen:]

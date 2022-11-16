@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 import logging
 import struct
+from typing import TYPE_CHECKING
 
 from . import ZDPacket
+
+if TYPE_CHECKING:
+    from models.ROServer import ROServer
 
 logger = logging.getLogger(__name__)
 
@@ -23,16 +29,15 @@ class ZDMsgToDiscord(ZDPacket):
         self.channel = channel.split(b'\0', 1)[0].decode('utf8')
         self.message = message.split(b'\0', 1)[0].decode('utf8')
 
-    def parse(self, sd) -> int:
+    def parse(self, ro: ROServer) -> int:
         if not self.channel:
             return 1
         if not self.message:
             return 1
 
         logger.debug(f'Good packet! Channel: [{self.channel}] | Message: {self.message}')
-        for ch in sd.channels:
+        for ch in ro.channels:
             if ch['name'] == self.channel:
                 ch['messages'].append(self.message)
-                # sd.client.get_channel(ch['id']).send(self.message)
                 break
         return 0

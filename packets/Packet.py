@@ -1,7 +1,13 @@
+from __future__ import annotations
+
+
 import struct
 from abc import ABC, abstractmethod
 from binascii import hexlify
-from typing import Union
+from typing import Union, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.ROServer import ROServer
 
 
 class Packet(ABC):
@@ -80,7 +86,10 @@ class ZDPacket(Packet):
         pass
 
     @abstractmethod
-    def parse(self, sd) -> int:
+    def parse(self, ro: ROServer) -> int:
+        """
+        Returns 0 on success, 1 on failure
+        """
         pass
 
     def get_data(self) -> bytes:

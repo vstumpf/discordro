@@ -1,32 +1,28 @@
-from dz_connect import dz_connect
-from dz_msg_to_channel import dz_msg_to_channel
+from packets import DZConnect, DZMsgToChannel
 import binascii
 import socket
 import time
 import select
 from queue import Queue
-from SocketData import SocketData
+from models.SocketData import SocketData
 
-pkt = dz_connect()
+pkt = DZConnect()
 
 print(pkt.get_header(as_string=True))
 
 pkt.set_username('s1')
 pkt.set_password('p1')
-pkt.set_ip()
-pkt.set_port(5131)
-# pkt.pack()
 data = pkt.get_data()
 
 
 sd = SocketData()
-sd.connect()
+sd.connect(server_ip="127.0.0.1", server_port=35121)
 sd.send_packet(pkt)
 sd.do_sockets()
 time.sleep(3)
 sd.do_sockets()
 time.sleep(3)
-pkt = dz_msg_to_channel()
+pkt = DZMsgToChannel()
 pkt.set_username('discouser')
 pkt.set_channel('#main')
 pkt.set_message('It\'s from discord!')
