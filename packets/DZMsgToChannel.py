@@ -14,6 +14,14 @@ def rem_uni(s: str) -> str:
     return ''.join(filter(lambda x: x in printable, s))
 
 
+CHAT_SIZE_MAX = 256
+USERNAME_MAX = 24 - 1
+CHANNEL_MAX = 20 - 1
+# CHAT_SIZE_MAX is defined by the server
+MESSAGE_MAX = CHAT_SIZE_MAX - USERNAME_MAX - CHANNEL_MAX - 4
+DISCORD_USERNAME_MAX = USERNAME_MAX - 5
+
+
 class DZMsgToChannel(DZPacket):
     header = 0xd03
     fmt = '<HH20s24s%ss'
@@ -27,7 +35,7 @@ class DZMsgToChannel(DZPacket):
         self.my_fmt: str = ''
 
     def pack(self) -> bytes:
-        self.pkt_len = 2 + 2 + 20 + 24 + len(self.message) + 1
+        self.pkt_len = 2 + 2 + (CHANNEL_MAX + 1) + (USERNAME_MAX + 1) + len(self.message) + 1
         self.my_fmt = self.fmt % (len(self.message) + 1)
         self.data = struct.pack(
             self.my_fmt, self.header, self.pkt_len, self.channel, self.username, self.message)
@@ -37,21 +45,21 @@ class DZMsgToChannel(DZPacket):
         username = rem_uni(uname).encode('ascii')
         discriminator = discri.encode('ascii')
 
-        # truncate username to 18
-        username = username[:18] + '#'.encode('ascii') + discriminator
-        if len(username) > 23:
-            raise RuntimeError('Username must be no more than 23 characters')
+        # truncate username to DISCORD_USERNAME_MAX
+        username = username[:DISCORD_USERNAME_MAX] + '#'.encode('ascii') + discriminator
+        if len(username) > USERNAME_MAX:
+            raise RuntimeError(f'Username must be no more than {USERNAME_MAX} characters')
         self.username = username
 
     def set_message(self, msg: str) -> None:
         message = rem_uni(msg).encode('ascii')
-        if len(message) > 254:
+        if len(message) > MESSAGE_MAX:
             logger.warn('Message is too long, truncating')
-            message = message[:254]
+            message = message[:MESSAGE_MAX]
         self.message = message
 
     def set_channel(self, chn: str) -> None:
         channel = rem_uni(chn).encode('ascii')
-        if len(channel) > 19:
-            raise RuntimeError('Channel must be no more than 19 characters')
+        if len(channel) > CHANNEL_MAX:
+            raise RuntimeError(f'Channel must be no more than {CHANNEL_MAX} characters')
         self.channel = channel
