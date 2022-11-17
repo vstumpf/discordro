@@ -31,24 +31,6 @@ client = discord.Client(intents=intents)
 ro = ROServer(client=client)
 ro.load_config()
 
-# async def check_sockets():
-#     await client.wait_until_ready()
-#     while not client.is_closed():
-#         logger.debug('checking sockets')
-#         sd.do_sockets()
-#         for ch in sd.channels:
-#             logger.debug('checking channel')
-#             chn = client.get_channel(ch['id'])
-#             if not chn or not isinstance(chn, discord.TextChannel):
-#                 break
-#             logger.debug(ch)
-#             for m in ch['messages']:
-#                 logger.debug(m)
-#                 await chn.send(m)
-#             ch['messages'] = []
-#         logger.debug('checked sockets')
-#         await asyncio.sleep(5)
-
 
 @client.event
 async def on_ready():
