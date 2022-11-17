@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import re
+import time
 
 import discord
 
@@ -24,20 +25,26 @@ class ROServer:
         self.port: int = 0
         self.client = client
 
-    def connect(self) -> None:
+    def connect(self) -> int:
+        """
+        Returns 0 on success, 1 on failure
+        """
         try:
             self.sd.connect(server_ip=config.server_ip, server_port=config.server_port)
-        except Exception:
-            logger.exception("Failed to connect to server")
+        except Exception as ex:
+            logger.error(f"Failed to connect to server {ex}")
+            return 1
         login_pkt = DZConnect()
         login_pkt.set_username(self.username)
         login_pkt.set_password(self.password)
         self.sd.send_packet(login_pkt)
+        return 0
 
     def load_config(self) -> None:
         self.channels = config.channels
         for ch in self.channels:
             ch['messages'] = []
+            ch['next_send_time'] = time.time()
         self.ip = config.server_ip
         self.port = config.server_port
         self.username = config.server_username
@@ -48,13 +55,17 @@ class ROServer:
         self.sd.do_sockets()
         for ch in self.channels:
             logger.debug('checking channel')
+            if not ch['messages']:
+                break
+            current_time = time.time()
+            if current_time < ch['next_send_time']:
+                break
             chn = self.client.get_channel(ch['id'])
             if not chn or not isinstance(chn, discord.TextChannel):
                 break
-            logger.debug(ch)
-            for m in ch['messages']:
-                logger.debug(m)
-                await chn.send(m)
+            s = '\n'.join(ch['messages'])
+            await chn.send(s, suppress_embeds=True)
+            ch['next_send_time'] = current_time + 1
             ch['messages'] = []
         logger.debug('checked sockets')
 
@@ -62,20 +73,22 @@ class ROServer:
         while not self.client.is_closed():
             if self.sd.state == SocketData.STATE_CONNECTED:
                 await self.run()
-                await asyncio.sleep(5)
+                await asyncio.sleep(.3)
                 continue
             elif self.sd.state == SocketData.STATE_CONNECTING:
                 logger.debug('Still connecting to server...')
                 self.sd.do_sockets()
-                await asyncio.sleep(5)
+                await asyncio.sleep(.3)
                 continue
             elif self.sd.state == SocketData.STATE_START:
                 logger.info('Connecting to server...')
-                self.connect()
+                if self.connect():
+                    await asyncio.sleep(5)
                 continue
             elif self.sd.state == SocketData.STATE_DISCONNECTED:
                 logger.info('Socket is disconnected, reconnecting...')
-                self.connect()
+                if self.connect():
+                    await asyncio.sleep(5)
                 continue
 
     def message_from_discord(self, message: discord.Message):
