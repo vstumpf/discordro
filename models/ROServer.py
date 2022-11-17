@@ -4,7 +4,7 @@ import logging
 import discord
 
 import config
-from packets import DZConnect
+from packets import DZConnect, DZMsgToChannel
 
 from .SocketData import SocketData
 
@@ -76,3 +76,13 @@ class ROServer:
                 logger.info('Socket is disconnected, reconnecting...')
                 self.connect()
                 continue
+
+    def message_from_discord(self, message: discord.Message):
+        for ch in self.channels:
+            if message.channel.id == ch['id']:
+                pkt = DZMsgToChannel()
+                pkt.set_channel(ch['name'])
+                pkt.set_message(message.content)
+                pkt.set_username(message.author.name, message.author.discriminator)
+                self.sd.send_packet(pkt)
+                break

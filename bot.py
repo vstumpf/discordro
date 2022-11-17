@@ -15,10 +15,10 @@ from models.ROServer import ROServer
 # logging.Formatter('%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
 #                   '%Y-%m-%d:%H:%M:%S')
 
-logger = logging.getLogger('discord')
-logger.setLevel(logging.INFO)
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
 
-discord.utils.setup_logging(level=logging.DEBUG)
+discord.utils.setup_logging(level=logging.INFO)
 
 logger.debug("HI!")
 
@@ -42,14 +42,7 @@ async def on_message(message: discord.Message):
     if message.author == client.user:
         return
 
-    for ch in ro.channels:
-        if message.channel.id == ch['id']:
-            pkt = DZMsgToChannel()
-            pkt.set_channel(ch['name'])
-            pkt.set_message(message.content)
-            pkt.set_username(message.author.name, message.author.discriminator)
-            ro.sd.send_packet(pkt)
-            break
+    ro.message_from_discord(message=message)
 
 
 async def main():
