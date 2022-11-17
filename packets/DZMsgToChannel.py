@@ -1,7 +1,10 @@
+import logging
 import string
 import struct
 
 from . import DZPacket
+
+logger = logging.getLogger(__name__)
 
 printable = set(string.printable)
 
@@ -43,7 +46,8 @@ class DZMsgToChannel(DZPacket):
     def set_message(self, msg: str) -> None:
         message = rem_uni(msg).encode('ascii')
         if len(message) > 254:
-            raise RuntimeError('Message must be no more than 254 characters')
+            logger.warn('Message is too long, truncating')
+            message = message[:254]
         self.message = message
 
     def set_channel(self, chn: str) -> None:

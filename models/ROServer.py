@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 
 import discord
 
@@ -78,11 +79,22 @@ class ROServer:
                 continue
 
     def message_from_discord(self, message: discord.Message):
+        if not message.content:
+            return
+
         for ch in self.channels:
             if message.channel.id == ch['id']:
                 pkt = DZMsgToChannel()
                 pkt.set_channel(ch['name'])
-                pkt.set_message(message.content)
+                pkt.set_message(self.process_message_content(message.clean_content))
                 pkt.set_username(message.author.name, message.author.discriminator)
                 self.sd.send_packet(pkt)
                 break
+
+    @staticmethod
+    def process_message_content(content: str):
+        """
+        This converts the emojis from <:growlithe:1042611971620610099> to :growlithe:
+        """
+        content = re.sub(r'<(:[a-zA-Z0-9]*:)\d+>', r'\1', content)
+        return content
