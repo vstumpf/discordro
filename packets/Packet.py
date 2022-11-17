@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import struct
 from abc import ABC, abstractmethod
-from binascii import hexlify
 from typing import Union, TYPE_CHECKING
 
 if TYPE_CHECKING:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Type
 
-from . import *
+from . import DZConnect, DZPacket, ZDPacket, DZMsgToChannel, ZDConnectAck, ZDMsgToDiscord
 
 dz_packet_dict: dict[int, Type[DZPacket]] = {
     DZConnect.header: DZConnect,

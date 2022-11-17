@@ -1,5 +1,4 @@
 import struct
-from typing import Union
 
 from packets import DZPacket
 

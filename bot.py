@@ -1,11 +1,9 @@
 import asyncio
 import logging
-import time
 
 import discord
 
 from config import client_token
-from packets import DZMsgToChannel
 from models.ROServer import ROServer
 
 # logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
