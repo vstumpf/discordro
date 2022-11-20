@@ -3,7 +3,7 @@ import logging
 import re
 import time
 from typing import TYPE_CHECKING
-
+import gc
 
 import discord
 
@@ -52,12 +52,6 @@ class ROServer:
         return True
 
     async def run(self) -> None:
-
-        if self.state == ROServer.STATE_CLOSED:
-            for ch in self.channels:
-                self.client.stop_listening_channel(ch['id'])
-                return
-
         # logger.debug('checking socket')
         for ch in self.channels:
             # logger.debug('checking channel')
@@ -105,3 +99,8 @@ class ROServer:
             return 1
 
         return 0
+
+    def on_close(self) -> None:
+        logger.info("Closing ROServer")
+        for ch in self.channels:
+            self.client.stop_listening_channel(ch['id'])

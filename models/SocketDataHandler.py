@@ -21,7 +21,7 @@ class SocketDataHandler:
 
     @staticmethod
     async def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
-        logger.info("New connection! Creating a handler")
+        logger.debug(f"New connection from {writer.get_extra_info('peername')}! Creating a handler")
         handler = SocketDataHandler(reader, writer, SocketDataHandler.client)
 
         asyncio.get_event_loop().create_task(handler.read())
@@ -38,12 +38,12 @@ class SocketDataHandler:
         self.ro = ROServer(socket_data=self, client=client)
 
     async def read(self):
-        while not self.reader.at_eof():
+        while self.should_run():
             data = await self.reader.read(1024)
             self.rfifo.extend(data)
 
     async def write(self):
-        while not self.reader.at_eof():
+        while self.should_run():
             if len(self.wfifo):
                 self.writer.write(self.wfifo)
                 self.wfifo.clear()
@@ -54,10 +54,13 @@ class SocketDataHandler:
         """
         process bytes from rfifo
         """
-        while not self.reader.at_eof():
+        while self.should_run():
             while len(self.rfifo) >= 2:
                 cmd = Packet.parse_header(self.rfifo[:2])
                 total_len = len(self.rfifo)
+                if cmd not in zd_packet_dict:
+                    self.mark_for_close()
+                    break
                 cls = zd_packet_dict[cmd]
                 packet_len = cls.get_fmt_len()
 
@@ -75,17 +78,34 @@ class SocketDataHandler:
                 self.rfifo = self.rfifo[packet_len:]
 
                 if self.ro.parse_packet(packet):
-                    self.writer.close()
-                    await self.writer.wait_closed()
+                    self.mark_for_close()
+                    break
 
             await self.ro.run()
             await asyncio.sleep(.3)
-        logger.info("Finished process()")
+        logger.debug("Finished process()")
+        await self.close()
 
     def send_packet(self, packet: DZPacket, pack=True):
         data = packet.get_data(pack=pack)
         self.wfifo.extend(data)
 
     async def close(self):
+        if not self.ro:
+            return
+        logger.debug(f"Closing handler for {self.writer.get_extra_info('peername')}!")
         self.writer.close()
         await self.writer.wait_closed()
+        self.ro.on_close()
+        del self.ro
+
+    def should_run(self):
+        if self.reader.at_eof():
+            return False
+        if self.ro.state == ROServer.STATE_CLOSED:
+            return False
+        return True
+
+    def mark_for_close(self):
+        if self.ro:
+            self.ro.state = ROServer.STATE_CLOSED
