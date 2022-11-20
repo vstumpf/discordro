@@ -2,14 +2,14 @@ from __future__ import annotations
 
 from typing import Type
 
-from . import DZConnect, DZPacket, ZDPacket, DZMsgToChannel, ZDConnectAck, ZDMsgToDiscord
+from . import DZConnectAck, DZPacket, ZDPacket, DZMsgToChannel, ZDConnect, ZDMsgToDiscord
 
 dz_packet_dict: dict[int, Type[DZPacket]] = {
-    DZConnect.header: DZConnect,
+    DZConnectAck.header: DZConnectAck,
     DZMsgToChannel.header: DZMsgToChannel
 }
 
 zd_packet_dict: dict[int, Type[ZDPacket]] = {
-    ZDConnectAck.header: ZDConnectAck,
+    ZDConnect.header: ZDConnect,
     ZDMsgToDiscord.header: ZDMsgToDiscord,
 }

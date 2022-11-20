@@ -4,7 +4,9 @@ import logging
 import discord
 
 from config import client_token
-from models.ROServer import ROServer
+from models.SocketDataHandler import SocketDataHandler
+
+from client import MyClient
 
 # logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
 #                     datefmt='%Y-%m-%d:%H:%M:%S',
@@ -16,36 +18,13 @@ from models.ROServer import ROServer
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
-discord.utils.setup_logging(level=logging.INFO)
+discord.utils.setup_logging(level=logging.DEBUG)
 
-logger.debug("HI!")
-
-intents = discord.Intents.default()
-intents.message_content = True
-
-client = discord.Client(intents=intents)
-
-
-ro = ROServer(client=client)
-ro.load_config()
-
-
-@client.event
-async def on_ready():
-    logger.info('We have logged in to Discord as {0.user}'.format(client))
-
-
-@client.event
-async def on_message(message: discord.Message):
-    if message.author == client.user:
-        return
-
-    ro.message_from_discord(message=message)
+client = MyClient()
 
 
 async def main():
     async with client:
-        client.loop.create_task(ro.watch())
         await client.start(client_token)
 
 asyncio.run(main())

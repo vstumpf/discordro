@@ -1,4 +1,4 @@
-from packets import DZConnect, DZMsgToChannel
+from packets import DZConnectAck, DZMsgToChannel
 import binascii
 import socket
 import time
@@ -6,7 +6,7 @@ import select
 from queue import Queue
 from models.SocketData import SocketData
 
-pkt = DZConnect()
+pkt = DZConnectAck()
 
 print(pkt.get_header(as_string=True))
 
