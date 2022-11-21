@@ -56,13 +56,13 @@ class ROServer:
         for ch in self.channels:
             # logger.debug('checking channel')
             if not ch['messages']:
-                break
+                continue
             current_time = time.time()
             if current_time < ch['next_send_time']:
-                break
+                continue
             chn = self.client.get_channel(ch['id'])
             if not chn or not isinstance(chn, discord.TextChannel):
-                break
+                continue
             s = '\n'.join(ch['messages'])
             await chn.send(s, suppress_embeds=True)
             ch['next_send_time'] = current_time + 1
@@ -104,3 +104,12 @@ class ROServer:
         logger.info("Closing ROServer")
         for ch in self.channels:
             self.client.stop_listening_channel(ch['id'])
+
+    def add_channel(self, channel_id: int) -> int:
+        """
+        Try to add channel
+
+        Return 0 on success, 1 on failure
+        """
+        logger.debug(f"Adding channel {channel_id}!")
+        return 0
