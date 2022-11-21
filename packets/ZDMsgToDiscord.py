@@ -14,19 +14,18 @@ logger = logging.getLogger(__name__)
 
 class ZDMsgToDiscord(ZDPacket):
     header = 0xd04
-    fmt = '<HH20s%ds'
+    fmt = '<HHQ%ds'
     fmt_len = -1
 
     def __init__(self, data: bytearray):
         super().__init__(data)
-        self.channel: str = ''
+        self.channel: int = 0
         self.message: str = ''
-        self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 24)
+        self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 12)
         self.unpack()
 
     def unpack(self) -> None:
-        _, _, channel, message = struct.unpack(self.my_fmt, self.data)
-        self.channel = channel.split(b'\0', 1)[0].decode('utf8')
+        _, _, self.channel, message = struct.unpack(self.my_fmt, self.data)
         self.message = message.split(b'\0', 1)[0].decode('utf8')
 
     def parse(self, ro: ROServer) -> int:
@@ -34,10 +33,11 @@ class ZDMsgToDiscord(ZDPacket):
             return 1
         if not self.message:
             return 1
+        if self.channel not in ro.channels:
+            return 1
 
         logger.debug(f'Good packet! Channel: [{self.channel}] | Message: {self.message}')
-        for ch in ro.channels:
-            if ch['name'] == self.channel:
-                ch['messages'].append(self.message)
-                break
+
+        ro.channels[self.channel]['messages'].append(self.message)
+
         return 0

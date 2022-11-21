@@ -45,24 +45,18 @@ class ROServer:
         """
 
         logger.info(f"Server logging in with id {server_id} and token {token}")
-
-        self.channels = config.channels
-        for ch in self.channels:
-            ch['messages'] = []
-            ch['next_send_time'] = time.time()
-            self.client.listen_to_channel(ch['id'], self)
         return True
 
     async def run(self) -> None:
         # logger.debug('checking socket')
-        for ch in self.channels:
+        for id, ch in self.channels.items():
             # logger.debug('checking channel')
             if not ch['messages']:
                 continue
             current_time = time.time()
             if current_time < ch['next_send_time']:
                 continue
-            chn = self.client.get_channel(ch['id'])
+            chn = self.client.get_channel(id)
             if not chn or not isinstance(chn, discord.TextChannel):
                 continue
             s = '\n'.join(ch['messages'])
@@ -78,14 +72,15 @@ class ROServer:
         if not message.content:
             return
 
-        for ch in self.channels:
-            if message.channel.id == ch['id']:
-                pkt = DZMsgToChannel()
-                pkt.set_channel(ch['name'])
-                pkt.set_message(self.process_message_content(message.clean_content))
-                pkt.set_username(message.author.name, message.author.discriminator)
-                self.sd.send_packet(pkt)
-                break
+        if message.channel.id not in self.channels:
+            # this should already be checked, but make sure
+            return
+
+        pkt = DZMsgToChannel()
+        pkt.set_channel(message.channel.id)
+        pkt.set_message(self.process_message_content(message.clean_content))
+        pkt.set_username(message.author.name, message.author.discriminator)
+        self.sd.send_packet(pkt)
 
     @staticmethod
     def process_message_content(content: str):
@@ -107,8 +102,8 @@ class ROServer:
 
     def on_close(self) -> None:
         logger.info("Closing ROServer")
-        for ch in self.channels:
-            self.client.stop_listening_channel(ch['id'])
+        for ch_id in self.channels:
+            self.client.stop_listening_channel(ch_id)
 
     def add_channel(self, channel_id: int) -> int:
         """
@@ -117,4 +112,10 @@ class ROServer:
         Return 0 on success, 1 on failure
         """
         logger.debug(f"Adding channel {channel_id}!")
+
+        self.channels[channel_id] = {
+            'messages': [],
+            'next_send_time': time.time(),
+        }
+        self.client.listen_to_channel(channel_id, self)
         return 0
