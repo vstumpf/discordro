@@ -13,25 +13,24 @@ logger = logging.getLogger(__name__)
 
 
 class ZDConnect(ZDPacket):
-    fmt = '<H24s24s'
+    fmt = '<HQ33s'
     header = 0x0d01
 
     def __init__(self, data: bytearray):
         super().__init__(data)
-        self.username = ""
+        self.server_id = 0
         self.token = ""
         self.unpack()
 
     def unpack(self) -> None:
-        _, self.username, self.token = struct.unpack(self.fmt, self.data)
+        _, self.server_id, self.token = struct.unpack(self.fmt, self.data)
 
     def parse(self, ro: ROServer) -> int:
         if ro.state != ROServer.STATE_NEW:
             logger.warning(f'Client sent connect packet while already connected')
             return 1
 
-        # TODO: load username and token to load config
-        if not ro.load_config(self.username, self.token):
+        if not ro.check_token(self.server_id, self.token):
             logger.warning(f'Invalid connection attempt! Bad!')
             ro.state = ROServer.STATE_CLOSED
             ro.sd.send_packet(DZConnectAck(error_code=1))

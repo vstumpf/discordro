@@ -41,6 +41,7 @@ class ZDChannelConf(ZDPacket):
                 logger.warning("Channel doesn't exist!?")
                 bad_channels.append(channel)
 
+        ro.state = ROServer.STATE_ACTIVE
         ro.sd.send_packet(DZChannelConfAck(bad_channels))
 
         return 0

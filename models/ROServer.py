@@ -25,8 +25,9 @@ class ROServer:
     """
 
     STATE_NEW = 0
-    STATE_AUTHENTICATED = 1
-    STATE_CLOSED = 2
+    STATE_AUTHENTICATED = 1  # loading channels
+    STATE_ACTIVE = 2
+    STATE_CLOSED = 3
 
     def __init__(self, *, socket_data: "SocketDataHandler", client: "MyClient"):
         self.client = client
@@ -37,18 +38,19 @@ class ROServer:
     def __del__(self):
         logger.info("Deleting ROServer")
 
-    def load_config(self, username: str, token: str) -> bool:
+    def check_token(self, server_id: int, token: str) -> bool:
         """
-        Based on the username and token, load the config.
+        Validate token and server_id
         True on success, False on failure
         """
+
+        logger.info(f"Server logging in with id {server_id} and token {token}")
+
         self.channels = config.channels
         for ch in self.channels:
             ch['messages'] = []
             ch['next_send_time'] = time.time()
             self.client.listen_to_channel(ch['id'], self)
-        self.username = config.server_username
-        self.password = config.server_password
         return True
 
     async def run(self) -> None:
@@ -70,6 +72,9 @@ class ROServer:
         # logger.debug('checked sockets')
 
     def message_from_discord(self, message: discord.Message):
+        if self.state != ROServer.STATE_ACTIVE:
+            return
+
         if not message.content:
             return
 
