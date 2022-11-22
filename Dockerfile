@@ -10,5 +10,4 @@ ADD packets packets
 
 RUN pip install discord.py
 
-# CMD ["python", "./bot.py"]
-CMD ["/bin/sleep", "infinity"]
+CMD ["python", "./bot.py"]
