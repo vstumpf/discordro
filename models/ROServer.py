@@ -1,14 +1,11 @@
-import asyncio
 import logging
 import re
 import time
 from typing import TYPE_CHECKING
-import gc
 
 import discord
 
-import config
-from packets import DZConnectAck, DZMsgToChannel
+from packets import DZMsgToChannel
 from packets.Packet import ZDPacket
 
 if TYPE_CHECKING:
@@ -34,6 +31,7 @@ class ROServer:
         self.sd = socket_data
         self.state = ROServer.STATE_NEW
         self.channels = {}
+        self.server_id = 0
 
     def __del__(self):
         logger.info("Deleting ROServer")
@@ -45,6 +43,12 @@ class ROServer:
         """
 
         logger.info(f"Server logging in with id {server_id} and token {token}")
+
+        if not self.client.get_guild(server_id):
+            logger.error(f"Server with id {server_id} does not exist!?")
+            return False
+
+        self.server_id = server_id
         return True
 
     async def run(self) -> None:
@@ -111,7 +115,18 @@ class ROServer:
 
         Return 0 on success, 1 on failure
         """
-        logger.debug(f"Adding channel {channel_id}!")
+
+        chn = self.client.get_channel(channel_id)
+
+        if not chn or not isinstance(chn, discord.TextChannel):
+            logger.warning(f'channel with id {channel_id} not found')
+            return 1
+
+        if chn.guild.id != self.server_id:
+            logger.warning(f'channel with id {channel_id} not in server {self.server_id}')
+            return 1
+
+        logger.info(f"Adding channel {channel_id}!")
 
         self.channels[channel_id] = {
             'messages': [],

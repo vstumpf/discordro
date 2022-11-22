@@ -2,6 +2,8 @@ import asyncio
 import gc
 import logging
 
+import struct
+
 import discord
 
 from typing import TYPE_CHECKING
@@ -40,6 +42,7 @@ class SocketDataHandler:
     async def read(self):
         while self.should_run():
             data = await self.reader.read(1024)
+            logger.debug(f"read {len(data)} bytes!")
             self.rfifo.extend(data)
 
     async def write(self):
@@ -73,7 +76,11 @@ class SocketDataHandler:
                 if packet_len > total_len:
                     break
 
-                packet = cls(self.rfifo[:packet_len])
+                try:
+                    packet = cls(self.rfifo[:packet_len])
+                except struct.error:
+                    self.mark_for_close()
+                    break
                 logger.debug(packet.get_datastr())
                 self.rfifo = self.rfifo[packet_len:]
 

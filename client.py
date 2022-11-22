@@ -3,7 +3,6 @@ import logging
 import discord
 
 from typing import TYPE_CHECKING
-from config import client_token
 
 from models.SocketDataHandler import SocketDataHandler
 

@@ -4,7 +4,6 @@ import logging
 import discord
 
 from config import client_token
-from models.SocketDataHandler import SocketDataHandler
 
 from client import MyClient
 
