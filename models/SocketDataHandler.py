@@ -42,7 +42,7 @@ class SocketDataHandler:
     async def read(self):
         while self.should_run():
             data = await self.reader.read(1024)
-            logger.debug(f"read {len(data)} bytes!")
+            # logger.debug(f"read {len(data)} bytes!")
             self.rfifo.extend(data)
 
     async def write(self):
@@ -68,7 +68,7 @@ class SocketDataHandler:
                 packet_len = cls.get_fmt_len()
 
                 if packet_len == -1:
-                    logger.debug('variable length packet')
+                    # logger.debug('variable length packet')
                     if total_len <= 4:
                         break
                     packet_len = cls.get_var_len_buffer(self.rfifo)
@@ -81,7 +81,7 @@ class SocketDataHandler:
                 except struct.error:
                     self.mark_for_close()
                     break
-                logger.debug(packet.get_datastr())
+                # logger.debug(packet.get_datastr())
                 self.rfifo = self.rfifo[packet_len:]
 
                 if self.ro.parse_packet(packet):

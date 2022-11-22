@@ -1,8 +1,18 @@
 import asyncio
 import typing
 import gc
+import logging
 
-# handlers: typing.List["EchoHandler"] = []
+from config import client_token
+
+import discord
+
+discord.utils.setup_logging(level=logging.INFO)
+
+client = discord.Client(intents=discord.Intents.default())
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
 
 
 class EchoHandler:
@@ -13,14 +23,14 @@ class EchoHandler:
 
         self.rfifo = bytearray()
         self.wfifo = bytearray()
-        print("Handler created")
+        logger.info("Handler created")
 
     def __del__(self):
-        print("Handler dying")
+        logger.info("Handler dying")
 
     @staticmethod
     async def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
-        print("New connection! Creating a handler")
+        logger.info("New connection! Creating a handler")
         handler = EchoHandler(reader, writer)
         # handlers.append(handler)
 
@@ -31,51 +41,56 @@ class EchoHandler:
         asyncio.get_event_loop().create_task(handler.process())
 
     async def read(self):
-        print("read task started")
+        logger.info("read task started")
         while not self.reader.at_eof():
-            print("read loop")
+            logger.info("read loop")
             data = await self.reader.read(1024)
             self.rfifo.extend(data)
             # await asyncio.sleep(.3)
-        print("read task ended")
+        logger.info("read task ended")
 
     async def write(self):
-        print("write task started")
+        logger.info("write task started")
         while not self.reader.at_eof():
-            print("write loop")
             if len(self.wfifo):
                 self.writer.write(self.wfifo)
                 self.wfifo.clear()
                 await self.writer.drain()
             await asyncio.sleep(.1)
-        print("write task ended")
+        logger.info("write task ended")
 
     async def process(self):
         """
         process bytes from rfifo
         """
-        print("process task started")
+        logger.info("process task started")
         while not self.reader.at_eof():
-            print("process loop")
             if len(self.rfifo):
                 message = self.rfifo.decode()
-                print(f"Received {message!r}!")
-                print(f"Send: {message!r}")
+                logger.info(f"Received {message!r}!")
+                logger.info(f"Send: {message!r}")
                 self.wfifo.extend(self.rfifo)
                 self.rfifo.clear()
             gc.collect()
             await asyncio.sleep(.3)
-        print("process task ended")
+        logger.info("process task ended")
+
+
+@client.event
+async def on_ready():
+    def factory():
+        reader = asyncio.StreamReader(loop=client.loop)
+        protocol = asyncio.StreamReaderProtocol(reader, EchoHandler.on_connect, loop=client.loop)
+        return protocol
+
+    server = await client.loop.create_server(factory, '0.0.0.0', 12345)
+
+    addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
+    logger.info(f'Serving tcp on {addrs}')
 
 
 async def main():
-    server = await asyncio.start_server(
-        EchoHandler.on_connect, '0.0.0.0', 8080)
-
-    addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
-    print(f'Serving on {addrs}')
-
-    async with server:
-        await server.serve_forever()
+    async with client:
+        await client.start(client_token)
 
 asyncio.run(main())
