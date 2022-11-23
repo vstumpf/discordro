@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import discord
 
-from packets import DZMsgToChannel
+from packets.DZMsgToChannel import DZMsgToChannel
 from packets.Packet import ZDPacket
 
 if TYPE_CHECKING:
@@ -80,10 +80,8 @@ class ROServer:
             # this should already be checked, but make sure
             return
 
-        pkt = DZMsgToChannel()
-        pkt.set_channel(message.channel.id)
-        pkt.set_message(self.process_message_content(message.clean_content))
-        pkt.set_username(message.author.name, message.author.discriminator)
+        pkt = DZMsgToChannel(message.channel.id, message.author.name, message.author.discriminator,
+                             self.process_message_content(message.clean_content), )
         self.sd.send_packet(pkt)
 
     @staticmethod

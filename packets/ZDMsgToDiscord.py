@@ -36,7 +36,7 @@ class ZDMsgToDiscord(ZDPacket):
         if self.channel not in ro.channels:
             return 1
 
-        logger.debug(f'Good packet! Channel: [{self.channel}] | Message: {self.message}')
+        logger.debug(f'Good packet! Channel: [{self.channel}] | Message: [{self.message}]')
 
         ro.channels[self.channel]['messages'].append(self.message)
 

@@ -26,18 +26,17 @@ class DZMsgToChannel(DZPacket):
     fmt = '<HHQ24s%ss'
     fmt_len = -1
 
-    def __init__(self):
-        self.pkt_len: int = 0
-        self.channel: int = 0
-        self.username: bytes = b''
-        self.message: bytes = b''
-        self.my_fmt: str = ''
+    def __init__(self, channel: int, username: str, discriminator: str, message: str):
+
+        self.channel = channel
+        self.set_username(username, discriminator)
+        self.set_message(message)
 
     def pack(self) -> bytes:
-        self.pkt_len = 2 + 2 + 8 + (USERNAME_MAX + 1) + len(self.message) + 1
-        self.my_fmt = self.fmt % (len(self.message) + 1)
+        pkt_len = 2 + 2 + 8 + (USERNAME_MAX + 1) + len(self.message) + 1
+        my_fmt = self.fmt % (len(self.message) + 1)
         self.data = struct.pack(
-            self.my_fmt, self.header, self.pkt_len, self.channel, self.username, self.message)
+            my_fmt, self.header, pkt_len, self.channel, self.username, self.message)
         return self.data
 
     def set_username(self, uname: str, discri: str) -> None:
