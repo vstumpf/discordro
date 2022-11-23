@@ -1,7 +1,7 @@
 import struct
 from typing import List
 
-from packets import DZPacket
+from packets.Packet import DZPacket
 
 
 class DZChannelConfAck(DZPacket):

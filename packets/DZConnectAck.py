@@ -1,6 +1,6 @@
 import struct
 
-from packets import DZPacket
+from packets.Packet import DZPacket
 
 
 class DZConnectAck(DZPacket):

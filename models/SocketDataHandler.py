@@ -8,7 +8,8 @@ import discord
 
 from typing import TYPE_CHECKING
 
-from packets import DZPacket, Packet, zd_packet_dict
+from packets.Packet import DZPacket, Packet
+from packets.PacketDict import zd_packet_dict
 
 from .ROServer import ROServer
 if TYPE_CHECKING:

@@ -2,7 +2,7 @@ import logging
 import string
 import struct
 
-from . import DZPacket
+from packets.Packet import DZPacket
 
 logger = logging.getLogger(__name__)
 

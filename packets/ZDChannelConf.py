@@ -3,8 +3,8 @@ from __future__ import annotations
 import logging
 import struct
 
-from . import ZDPacket
-from . import DZChannelConfAck
+from .Packet import ZDPacket
+from .DZChannelConfAck import DZChannelConfAck
 
 from models.ROServer import ROServer
 

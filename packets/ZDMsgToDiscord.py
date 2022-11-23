@@ -4,7 +4,7 @@ import logging
 import struct
 from typing import TYPE_CHECKING
 
-from . import ZDPacket
+from .Packet import ZDPacket
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer

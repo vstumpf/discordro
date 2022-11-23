@@ -4,8 +4,8 @@ import logging
 import struct
 from typing import TYPE_CHECKING
 
-from . import ZDPacket
-from . import DZConnectAck
+from .Packet import ZDPacket
+from .DZConnectAck import DZConnectAck
 
 from models.ROServer import ROServer
 
