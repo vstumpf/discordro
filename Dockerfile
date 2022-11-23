@@ -1,13 +1,11 @@
 FROM python:3.9
 
-ADD bot.py .
-ADD client.py .
-ADD config.py .
-
-ADD models models
-ADD packets packets
-
+ENV PYTHONUNBUFFERED 1
 
 RUN pip install discord.py
+RUN mkdir /code
+
+WORKDIR /code
+COPY . /code/
 
 CMD ["python", "./bot.py"]
