@@ -85,7 +85,7 @@ class ZDPacket(Packet):
         pass
 
     @abstractmethod
-    def parse(self, ro: ROServer) -> int:
+    async def parse(self, ro: ROServer) -> int:
         """
         Returns 0 on success, 1 on failure
         """

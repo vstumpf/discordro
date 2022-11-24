@@ -28,7 +28,7 @@ class ZDMsgToDiscord(ZDPacket):
         _, _, self.channel, message = struct.unpack(self.my_fmt, self.data)
         self.message = message.split(b'\0', 1)[0].decode('utf8')
 
-    def parse(self, ro: ROServer) -> int:
+    async def parse(self, ro: ROServer) -> int:
         if not self.channel:
             return 1
         if not self.message:

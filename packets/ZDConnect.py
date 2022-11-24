@@ -23,14 +23,15 @@ class ZDConnect(ZDPacket):
         self.unpack()
 
     def unpack(self) -> None:
-        _, self.server_id, self.token = struct.unpack(self.fmt, self.data)
+        _, self.server_id, token = struct.unpack(self.fmt, self.data)
+        self.token = token.split(b'\0', 1)[0].decode('utf8')
 
-    def parse(self, ro: ROServer) -> int:
+    async def parse(self, ro: ROServer) -> int:
         if ro.state != ROServer.STATE_NEW:
             logger.warning(f'Client sent connect packet while already connected')
             return 1
 
-        if not ro.check_token(self.server_id, self.token):
+        if not await ro.check_token(self.server_id, self.token):
             logger.warning(f'Invalid connection attempt! Bad!')
             ro.state = ROServer.STATE_CLOSED
             ro.sd.send_packet(DZConnectAck(error_code=1))

@@ -85,7 +85,7 @@ class SocketDataHandler:
                 # logger.debug(packet.get_datastr())
                 self.rfifo = self.rfifo[packet_len:]
 
-                if self.ro.parse_packet(packet):
+                if await self.ro.parse_packet(packet):
                     self.mark_for_close()
                     break
 

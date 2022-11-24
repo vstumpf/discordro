@@ -9,6 +9,7 @@ from .Packet import ZDPacket
 from models.ROServer import ROServer
 
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 
 class ZDKeepAlive(ZDPacket):
@@ -21,7 +22,7 @@ class ZDKeepAlive(ZDPacket):
     def unpack(self) -> None:
         pass
 
-    def parse(self, ro: ROServer) -> int:
+    async def parse(self, ro: ROServer) -> int:
         logger.debug("Keep alive from server")
         ro.sd.send_packet(DZKeepAliveAck())
 

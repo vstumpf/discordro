@@ -28,7 +28,7 @@ class ZDChannelConf(ZDPacket):
         for i in range(self.count):
             self.channels.append(struct.unpack_from("Q", self.data, 6 + i * 8)[0])
 
-    def parse(self, ro: ROServer) -> int:
+    async def parse(self, ro: ROServer) -> int:
 
         if ro.state != ROServer.STATE_AUTHENTICATED:
             logger.warning(f'Client sent packet whiout authenticating')

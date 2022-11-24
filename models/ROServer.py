@@ -3,6 +3,7 @@ import re
 import time
 from typing import TYPE_CHECKING
 
+import db
 import discord
 
 from packets.DZMsgToChannel import DZMsgToChannel
@@ -36,7 +37,7 @@ class ROServer:
     def __del__(self):
         logger.info("Deleting ROServer")
 
-    def check_token(self, server_id: int, token: str) -> bool:
+    async def check_token(self, server_id: int, token: str) -> bool:
         """
         Validate token and server_id
         True on success, False on failure
@@ -44,12 +45,32 @@ class ROServer:
 
         logger.info(f"Server logging in with id {server_id} and token {token}")
 
-        if not self.client.get_guild(server_id):
+        guild = self.client.get_guild(server_id)
+        if not guild:
             logger.error(f"Server with id {server_id} does not exist!?")
             return False
 
-        self.server_id = server_id
-        return True
+        members = guild.member_count
+        if not members:
+            logger.error(f"Guild member count failed for {server_id}, assuming 0")
+            members = 0
+
+        err_code = await db.check_token(server_id, members, token)
+
+        if err_code == 0:
+            self.server_id = server_id
+            return True
+
+        if err_code == 1:
+            logger.error(f"Token is not valid for {server_id}")
+        elif err_code == 2:
+            logger.error(f"Server ID doesn't match for {server_id}!")
+        elif err_code == 3:
+            # special case, ignore this error for now
+            logger.error(f"Members limit exceeded for {server_id}, ignoring error")
+            self.server_id = server_id
+            return True
+        return False
 
     async def run(self) -> None:
         # logger.debug('checking socket')
@@ -92,12 +113,12 @@ class ROServer:
         content = re.sub(r'<(:[a-zA-Z0-9]*:)\d+>', r'\1', content)
         return content
 
-    def parse_packet(self, packet: ZDPacket) -> int:
+    async def parse_packet(self, packet: ZDPacket) -> int:
         """
         Parse the packet.
         Returns 0 on success, 1 on failure.
         """
-        if packet.parse(self):
+        if await packet.parse(self):
             return 1
 
         return 0
