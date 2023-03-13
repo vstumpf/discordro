@@ -85,7 +85,7 @@ class ROServer:
             if not chn or not isinstance(chn, discord.TextChannel):
                 continue
             s = '\n'.join(ch['messages'])
-            await chn.send(s, suppress_embeds=True)
+            await chn.send(s, suppress_embeds=True, allowed_mentions=discord.AllowedMentions.none())
             ch['next_send_time'] = current_time + 1
             ch['messages'] = []
         # logger.debug('checked sockets')
