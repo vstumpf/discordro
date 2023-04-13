@@ -4,10 +4,14 @@ from packets.Packet import DZPacket
 
 
 class DZConnectAck(DZPacket):
+    """
+    DZ packet to ack a new connection
+    """
     header = 0xd02
     fmt = '<Hb'
 
     def __init__(self, error_code):
+        super().__init__()
         self.error_code = error_code
 
     def pack(self):

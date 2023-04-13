@@ -4,6 +4,9 @@ from packets.Packet import DZPacket
 
 
 class DZKeepAliveAck(DZPacket):
+    """
+    DZ Packet to ack a keepalive packet
+    """
     header = 0xd08
     fmt = '<H'
 

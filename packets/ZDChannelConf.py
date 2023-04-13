@@ -3,15 +3,19 @@ from __future__ import annotations
 import logging
 import struct
 
+from models.ROServer import ROServer
+
 from .Packet import ZDPacket
 from .DZChannelConfAck import DZChannelConfAck
 
-from models.ROServer import ROServer
 
 logger = logging.getLogger(__name__)
 
 
 class ZDChannelConf(ZDPacket):
+    """
+    ZD packet from the server to send a channel config
+    """
     fmt = '<HHH'
     header = 0x0d05
     fmt_len = -1
@@ -31,7 +35,7 @@ class ZDChannelConf(ZDPacket):
     async def parse(self, ro: ROServer) -> int:
 
         if ro.state != ROServer.STATE_AUTHENTICATED:
-            logger.warning(f'Client sent packet whiout authenticating')
+            logger.warning('Client sent packet without authenticating')
             return 1
 
         bad_channels = []

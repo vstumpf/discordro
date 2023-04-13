@@ -2,17 +2,20 @@ from __future__ import annotations
 
 import logging
 import struct
-from typing import TYPE_CHECKING
+
+from models.ROServer import ROServer
 
 from .Packet import ZDPacket
 from .DZConnectAck import DZConnectAck
 
-from models.ROServer import ROServer
 
 logger = logging.getLogger(__name__)
 
 
 class ZDConnect(ZDPacket):
+    """
+    ZD Packet from server wanting to connect
+    """
     fmt = '<HQ33s'
     header = 0x0d01
 
@@ -28,16 +31,16 @@ class ZDConnect(ZDPacket):
 
     async def parse(self, ro: ROServer) -> int:
         if ro.state != ROServer.STATE_NEW:
-            logger.warning(f'Client sent connect packet while already connected')
+            logger.warning('Client sent connect packet while already connected')
             return 1
 
         if not await ro.check_token(self.server_id, self.token):
-            logger.warning(f'Invalid connection attempt! Bad!')
+            logger.warning('Invalid connection attempt! Bad!')
             ro.state = ROServer.STATE_CLOSED
             ro.sd.send_packet(DZConnectAck(error_code=1))
             return 1
 
-        logger.info(f'Valid connection, accepted! Good!')
+        logger.info('Valid connection, accepted! Good!')
         ro.state = ROServer.STATE_AUTHENTICATED
         ro.sd.send_packet(DZConnectAck(error_code=0))
 

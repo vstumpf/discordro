@@ -1,18 +1,22 @@
 from typing import Union
-import aiosqlite
-import config
 import logging
-import sqlite3
-
-import datetime
 
 import secrets
+import datetime
+import sqlite3
+import aiosqlite
+
+import config
+
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 
 def connect():
+    """
+    Connect to the database
+    """
     return aiosqlite.connect(config.sqlite, detect_types=sqlite3.PARSE_DECLTYPES)
 
 
@@ -25,7 +29,8 @@ async def check_token(server_id: int, members: int, token: str) -> int:
     3 on max_members not enough
     """
     async with connect() as db:
-        async with db.execute("SELECT server_id, max_members FROM tokens WHERE token = ?", (token,)) as cursor:
+        async with db.execute(
+            "SELECT server_id, max_members FROM tokens WHERE token = ?", (token,)) as cursor:
             if not cursor.rowcount:
                 logger.error("Token not found!")
                 return 1
@@ -35,14 +40,16 @@ async def check_token(server_id: int, members: int, token: str) -> int:
                     return 2
 
                 if members > _max_members:
-                    logger.warning(f"Max members {_max_members} is less than {members}")
+                    logger.warning("Max members %d is less than %d", _max_members, members)
                     return 3
 
     logger.debug("Token and server_id found!")
     return 0
 
 
-async def generate_token(server_id: int, max_members: int, /, token: Union[str, None] = None) -> str:
+async def generate_token(
+        server_id: int, max_members: int,
+        /, token: Union[str, None] = None) -> str:
     """
     Validate token and server_id
     True on success, False on failure
@@ -61,6 +68,9 @@ async def generate_token(server_id: int, max_members: int, /, token: Union[str, 
 
 
 async def create_table() -> bool:
+    """
+    Create table
+    """
     async with connect() as db:
         await db.execute("""
         CREATE TABLE IF NOT EXISTS tokens (
@@ -75,6 +85,7 @@ async def create_table() -> bool:
 
 
 async def drop_table(really: bool = False) -> bool:
+    """Drop table"""
     if not really:
         return False
     async with connect() as db:

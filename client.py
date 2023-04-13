@@ -1,11 +1,12 @@
 import asyncio
 import logging
+
+from typing import TYPE_CHECKING
+
 import discord
 import discord.ext.commands
 
 import db
-
-from typing import TYPE_CHECKING
 
 from models.SocketDataHandler import SocketDataHandler
 
@@ -19,6 +20,9 @@ logger.setLevel(logging.DEBUG)
 
 
 class MyClient(discord.ext.commands.Bot):
+    """
+    Our bot subclass
+    """
 
     def __init__(self):
         intents = discord.Intents.default()
@@ -28,14 +32,17 @@ class MyClient(discord.ext.commands.Bot):
         self.channel2server: dict[int, ROServer] = {}
 
     async def on_ready(self):
-        logger.info(f"We have logged into discord as {self.user}")
+        """
+        Callback on ready
+        """
+        logger.info("We have logged into discord as %s", self.user)
 
         await db.create_table()
 
         SocketDataHandler.client = self
         server = await self.start_server('0.0.0.0', 7851)
         addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
-        logger.info(f'Serving tcp on {addrs}')
+        logger.info('Serving tcp on %s', addrs)
 
     async def on_message(self, message: discord.Message):
         if message.author == self.user:
@@ -49,15 +56,26 @@ class MyClient(discord.ext.commands.Bot):
         server.message_from_discord(message)
 
     def listen_to_channel(self, channel_id: int, server: "ROServer"):
+        """
+        Add the server listening to the channel
+        """
         self.channel2server[channel_id] = server
 
     def stop_listening_channel(self, channel_id: int):
+        """
+        Remove the server listening to the channel
+        """
         del self.channel2server[channel_id]
 
     async def start_server(self, host, port):
+        """
+        Start the server
+        """
         def factory():
             reader = asyncio.StreamReader(loop=self.loop)
-            protocol = asyncio.StreamReaderProtocol(reader, SocketDataHandler.on_connect, loop=self.loop)
+            protocol = asyncio.StreamReaderProtocol(reader,
+                                                    SocketDataHandler.on_connect,
+                                                    loop=self.loop)
             return protocol
 
         return await self.loop.create_server(factory, host, port)

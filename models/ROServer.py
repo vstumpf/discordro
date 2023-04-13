@@ -2,9 +2,9 @@ import logging
 import re
 import time
 from typing import TYPE_CHECKING
+import discord
 
 import db
-import discord
 
 from packets.DZMsgToChannel import DZMsgToChannel
 from packets.Packet import ZDPacket
@@ -43,16 +43,16 @@ class ROServer:
         True on success, False on failure
         """
 
-        logger.info(f"Server logging in with id {server_id} and token {token}")
+        logger.info("Server logging in with id %d and token %s", server_id, token)
 
         guild = self.client.get_guild(server_id)
         if not guild:
-            logger.error(f"Server with id {server_id} does not exist!?")
+            logger.error("Server with id %d does not exist!?", server_id)
             return False
 
         members = guild.member_count
         if not members:
-            logger.error(f"Guild member count failed for {server_id}, assuming 0")
+            logger.error("Guild member count failed for %d, assuming 0", server_id)
             members = 0
 
         err_code = await db.check_token(server_id, members, token)
@@ -62,26 +62,29 @@ class ROServer:
             return True
 
         if err_code == 1:
-            logger.error(f"Token is not valid for {server_id}")
+            logger.error("Token is not valid for %d", server_id)
         elif err_code == 2:
-            logger.error(f"Server ID doesn't match for {server_id}!")
+            logger.error("Server ID doesn't match for %d!", server_id)
         elif err_code == 3:
             # special case, ignore this error for now
-            logger.error(f"Members limit exceeded for {server_id}, ignoring error")
+            logger.error("Members limit exceeded for %d, ignoring error", server_id)
             self.server_id = server_id
             return True
         return False
 
     async def run(self) -> None:
+        """
+        asyncio callback for run, the main loop
+        """
         # logger.debug('checking socket')
-        for id, ch in self.channels.items():
+        for channel_id, ch in self.channels.items():
             # logger.debug('checking channel')
             if not ch['messages']:
                 continue
             current_time = time.time()
             if current_time < ch['next_send_time']:
                 continue
-            chn = self.client.get_channel(id)
+            chn = self.client.get_channel(channel_id)
             if not chn or not isinstance(chn, discord.TextChannel):
                 continue
             s = '\n'.join(ch['messages'])
@@ -91,6 +94,9 @@ class ROServer:
         # logger.debug('checked sockets')
 
     def message_from_discord(self, message: discord.Message):
+        """
+        Called on every message from a discord channel
+        """
         if self.state != ROServer.STATE_ACTIVE:
             return
 
@@ -124,6 +130,9 @@ class ROServer:
         return 0
 
     def on_close(self) -> None:
+        """
+        Called when the server connection is closed
+        """
         logger.info("Closing ROServer")
         for ch_id in self.channels:
             self.client.stop_listening_channel(ch_id)
@@ -138,14 +147,14 @@ class ROServer:
         chn = self.client.get_channel(channel_id)
 
         if not chn or not isinstance(chn, discord.TextChannel):
-            logger.warning(f'channel with id {channel_id} not found')
+            logger.warning('channel with id %d not found', channel_id)
             return 1
 
         if chn.guild.id != self.server_id:
-            logger.warning(f'channel with id {channel_id} not in server {self.server_id}')
+            logger.warning('channel with id %d not in server %d', channel_id, self.server_id)
             return 1
 
-        logger.info(f"Adding channel {channel_id}!")
+        logger.info("Adding channel %d!", channel_id)
 
         self.channels[channel_id] = {
             'messages': [],

@@ -1,23 +1,23 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+
+from models.ROServer import ROServer
 
 from .DZKeepAliveAck import DZKeepAliveAck
 from .Packet import ZDPacket
 
-from models.ROServer import ROServer
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 
 class ZDKeepAlive(ZDPacket):
+    """
+    ZD Packet from server to keep connection alive
+    """
     fmt = '<H'
     header = 0x0d07
-
-    def __init__(self, data: bytearray):
-        super().__init__(data)
 
     def unpack(self) -> None:
         pass

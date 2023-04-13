@@ -13,6 +13,9 @@ logger = logging.getLogger(__name__)
 
 
 class ZDMsgToDiscord(ZDPacket):
+    """
+    ZD packet to send a message from ingame channel to a discord channel
+    """
     header = 0xd04
     fmt = '<HHQ%ds'
     fmt_len = -1
@@ -36,7 +39,7 @@ class ZDMsgToDiscord(ZDPacket):
         if self.channel not in ro.channels:
             return 1
 
-        logger.debug(f'Good packet! Channel: [{self.channel}] | Message: [{self.message}]')
+        logger.debug('Good packet! Channel: [%d] | Message: [%s]', self.channel, self.message)
 
         ro.channels[self.channel]['messages'].append(self.message)
 

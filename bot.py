@@ -10,7 +10,8 @@ from config import client_token
 
 from client import MyClient
 
-# logging.basicConfig(format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
+# logging.basicConfig(
+# format='%(asctime)s,%(msecs)03d %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s',
 #                     datefmt='%Y-%m-%d:%H:%M:%S',
 #                     level=logging.INFO)
 
@@ -33,11 +34,17 @@ client = MyClient()
 @client.command()
 @commands.is_owner()
 async def generate_token(ctx, server_id: str, max_member: int):
+    """
+    Generate a token for a certain server_id
+    """
     token = await db.generate_token(int(server_id), max_member)
     await ctx.send(f"token is {token}")
 
 
 async def main():
+    """
+    Main function
+    """
     async with client:
         await client.start(client_token)
 

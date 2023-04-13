@@ -1,10 +1,7 @@
 import asyncio
-import gc
 import logging
 
 import struct
-
-import discord
 
 from typing import TYPE_CHECKING
 
@@ -19,19 +16,28 @@ logger = logging.getLogger(__name__)
 
 
 class SocketDataHandler:
+    """
+    SocketDataHandler is the socket wrapper
+    One server = one SocketDataHandler
+    """
 
     client: "MyClient"
 
     @staticmethod
     async def on_connect(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
-        logger.debug(f"New connection from {writer.get_extra_info('peername')}! Creating a handler")
+        """
+        What we call on connect
+        """
+        logger.debug("New connection from %s! Creating a handler",
+                     writer.get_extra_info('peername'))
         handler = SocketDataHandler(reader, writer, SocketDataHandler.client)
 
         asyncio.get_event_loop().create_task(handler.read())
         asyncio.get_event_loop().create_task(handler.write())
         asyncio.get_event_loop().create_task(handler.process())
 
-    def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, client: "MyClient"):
+    def __init__(self, reader: asyncio.StreamReader,
+                 writer: asyncio.StreamWriter, client: "MyClient"):
         self.reader = reader
         self.writer = writer
 
@@ -41,12 +47,18 @@ class SocketDataHandler:
         self.ro = ROServer(socket_data=self, client=client)
 
     async def read(self):
+        """
+        asyncio callback for read
+        """
         while self.should_run():
             data = await self.reader.read(1024)
             # logger.debug(f"read {len(data)} bytes!")
             self.rfifo.extend(data)
 
     async def write(self):
+        """
+        asyncio callback for write
+        """
         while self.should_run():
             if len(self.wfifo):
                 self.writer.write(self.wfifo)
@@ -95,19 +107,29 @@ class SocketDataHandler:
         await self.close()
 
     def send_packet(self, packet: DZPacket, pack=True):
+        """
+        Add a packet to the wfifo queue
+        This will eventually send the packet
+        """
         data = packet.get_data(pack=pack)
         self.wfifo.extend(data)
 
     async def close(self):
+        """
+        asyncio callback on close
+        """
         if not self.ro:
             return
-        logger.debug(f"Closing handler for {self.writer.get_extra_info('peername')}!")
+        logger.debug("Closing handler for %s!", self.writer.get_extra_info('peername'))
         self.writer.close()
         await self.writer.wait_closed()
         self.ro.on_close()
         del self.ro
 
     def should_run(self):
+        """
+        The check to see if we should continue the connection or not
+        """
         if self.reader.at_eof():
             return False
         if self.ro.state == ROServer.STATE_CLOSED:
@@ -115,5 +137,8 @@ class SocketDataHandler:
         return True
 
     def mark_for_close(self):
+        """
+        Mark the connection for closing
+        """
         if self.ro:
             self.ro.state = ROServer.STATE_CLOSED

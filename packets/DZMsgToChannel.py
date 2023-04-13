@@ -22,12 +22,15 @@ DISCORD_USERNAME_MAX = USERNAME_MAX - 5
 
 
 class DZMsgToChannel(DZPacket):
+    """
+    DZ packet to send a message from the discord channel to an ingame channel
+    """
     header = 0xd03
     fmt = '<HHQ24s%ss'
     fmt_len = -1
 
     def __init__(self, channel: int, username: str, discriminator: str, message: str):
-
+        super().__init__()
         self.channel = channel
         self.set_username(username, discriminator)
         self.set_message(message)
@@ -40,6 +43,9 @@ class DZMsgToChannel(DZPacket):
         return self.data
 
     def set_username(self, uname: str, discri: str) -> None:
+        """
+        Set the username of the packet
+        """
         username = rem_uni(uname).encode('ascii')
         discriminator = discri.encode('ascii')
 
@@ -50,11 +56,17 @@ class DZMsgToChannel(DZPacket):
         self.username = username
 
     def set_message(self, msg: str) -> None:
+        """
+        Set the message of the packet
+        """
         message = rem_uni(msg).encode('ascii')
         if len(message) > MESSAGE_MAX:
-            logger.warn('Message is too long, truncating')
+            logger.warning('Message is too long, truncating')
             message = message[:MESSAGE_MAX]
         self.message = message
 
     def set_channel(self, channel: int) -> None:
+        """
+        Set the channel of the packet
+        """
         self.channel = channel
