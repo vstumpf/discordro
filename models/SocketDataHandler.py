@@ -66,6 +66,13 @@ class SocketDataHandler:
                 await self.writer.drain()
             await asyncio.sleep(.1)
 
+        # run the send one last time, in case there's an error
+        if len(self.wfifo):
+            self.writer.write(self.wfifo)
+            self.wfifo.clear()
+            await self.writer.drain()
+
+
     async def process(self):
         """
         process bytes from rfifo
