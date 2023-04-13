@@ -27,6 +27,7 @@ logging.getLogger('discord.gateway').setLevel(logging.INFO)
 logging.getLogger('discord.client').setLevel(logging.INFO)
 logging.getLogger('discord.http').setLevel(logging.INFO)
 logging.getLogger('aiosqlite').setLevel(logging.INFO)
+# logging.getLogger('discord.webhook.async_').setLevel(logging.INFO)
 
 client = MyClient()
 

@@ -10,6 +10,9 @@ import db
 
 from models.SocketDataHandler import SocketDataHandler
 
+from config import admin_guild
+from my_commands import generate_token, setup
+
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer
@@ -29,6 +32,9 @@ class MyClient(discord.ext.commands.Bot):
         intents.message_content = True
         super().__init__(command_prefix="!?!", intents=intents)
 
+        self.tree.add_command(generate_token, guild=discord.Object(id=admin_guild))
+        self.tree.add_command(setup)
+
         self.channel2server: dict[int, ROServer] = {}
 
     async def on_ready(self):
@@ -42,6 +48,12 @@ class MyClient(discord.ext.commands.Bot):
         SocketDataHandler.client = self
         server = await self.start_server('0.0.0.0', 7851)
         addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
+
+        logger.info('Syncing commands...')
+        await self.tree.sync()
+        await self.tree.sync(guild=discord.Object(id=admin_guild))
+        logger.info('Synced commands!')
+
         logger.info('Serving tcp on %s', addrs)
 
     async def on_message(self, message: discord.Message):
