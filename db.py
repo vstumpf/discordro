@@ -31,9 +31,6 @@ async def check_token(server_id: int, members: int, token: str) -> int:
     async with connect() as db:
         async with db.execute(
             "SELECT server_id, max_members FROM tokens WHERE token = ?", (token,)) as cursor:
-            if not cursor.rowcount:
-                logger.error("Token not found!")
-                return 1
             for (_server_id, _max_members) in await cursor.fetchall():
                 if server_id != int(_server_id):
                     logger.error("server_id doesn't match")
@@ -43,8 +40,11 @@ async def check_token(server_id: int, members: int, token: str) -> int:
                     logger.warning("Max members %d is less than %d", _max_members, members)
                     return 3
 
-    logger.debug("Token and server_id found!")
-    return 0
+                logger.debug("Token and server_id found!")
+                return 0
+
+    logger.error("Token not found!")
+    return 1
 
 
 async def generate_token(
