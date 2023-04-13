@@ -66,10 +66,7 @@ class ROServer:
         elif err_code == 2:
             logger.error("Server ID doesn't match for %d!", server_id)
         elif err_code == 3:
-            # special case, ignore this error for now
-            logger.error("Members limit exceeded for %d, ignoring error", server_id)
-            self.server_id = server_id
-            return True
+            logger.error("Members limit exceeded for %d", server_id)
         return False
 
     async def run(self) -> None:
