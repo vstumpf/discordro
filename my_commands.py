@@ -92,8 +92,8 @@ If you need more, you will have to enroll in a subscription.""")
 
     await interaction.followup.send(msg)
     logchn = interaction.client.get_channel(log_channel)
+    log = (f"Created a token for [{interaction.guild.name}] by "
+           f"{interaction.user.name}#{interaction.user.discriminator}")
     if logchn and isinstance(logchn, discord.TextChannel):
-        await logchn.send(f"Created a token for [{interaction.guild.name}] by "
-                          f"{interaction.user.name}#{interaction.user.discriminator}")
-    logger.info(f"Created a token for [{interaction.guild.name}] by "
-                f"{interaction.user.name}#{interaction.user.discriminator}")
+        await logchn.send(log)
+    logger.info(log)
