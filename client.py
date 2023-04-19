@@ -48,13 +48,13 @@ class MyClient(discord.ext.commands.Bot):
         SocketDataHandler.client = self
         server = await self.start_server('0.0.0.0', 7851)
         addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
+        logger.info('Serving tcp on %s', addrs)
 
         logger.info('Syncing commands...')
         await self.tree.sync()
         await self.tree.sync(guild=discord.Object(id=admin_guild))
         logger.info('Synced commands!')
 
-        logger.info('Serving tcp on %s', addrs)
 
     async def on_message(self, message: discord.Message):
         if message.author == self.user:

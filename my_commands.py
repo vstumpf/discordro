@@ -1,3 +1,4 @@
+import logging
 from typing import Union
 from textwrap import dedent
 
@@ -5,6 +6,10 @@ from discord import app_commands
 import discord
 
 import db
+
+from config import log_channel
+
+logger = logging.getLogger(__name__)
 
 def check_if_it_is_me(interaction: discord.Interaction) -> bool:
     """
@@ -86,3 +91,9 @@ The token is only valid for discord servers of less than 50 users.
 If you need more, you will have to enroll in a subscription.""")
 
     await interaction.followup.send(msg)
+    logchn = interaction.client.get_channel(log_channel)
+    if logchn and isinstance(logchn, discord.TextChannel):
+        await logchn.send(f"Created a token for [{interaction.guild.name}] by "
+                          f"{interaction.user.name}#{interaction.user.discriminator}")
+    logger.info(f"Created a token for [{interaction.guild.name}] by "
+                f"{interaction.user.name}#{interaction.user.discriminator}")
