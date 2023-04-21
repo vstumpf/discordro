@@ -11,7 +11,7 @@ import db
 from models.SocketDataHandler import SocketDataHandler
 
 from config import admin_guild
-from my_commands import generate_token, setup
+from my_commands import generate_token, help_command, setup
 
 
 if TYPE_CHECKING:
@@ -34,6 +34,7 @@ class MyClient(discord.ext.commands.Bot):
 
         self.tree.add_command(generate_token, guild=discord.Object(id=admin_guild))
         self.tree.add_command(setup)
+        self.tree.add_command(help_command)
 
         self.channel2server: dict[int, ROServer] = {}
 

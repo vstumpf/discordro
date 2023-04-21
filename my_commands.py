@@ -33,6 +33,21 @@ async def generate_token(interaction: discord.Interaction,
     await interaction.response.send_message(f'Token for {guild_id}, {max_members} is `{token}`!')
 
 
+@app_commands.command(name="help", description="General help and info")
+async def help_command(interaction: discord.Interaction):
+    """
+    Some basic info/help for the user
+    """
+    await interaction.response.defer(ephemeral=True)
+    await interaction.followup.send("""\
+Author: nitrous#0001
+
+For more help, check out the discord here: https://discord.com/invite/qqC7qbr
+Check out my other products here: https://www.troglodytes.net/
+
+I will only contact you through the discord server.""")
+
+
 @app_commands.command(description="Set up the bot")
 @app_commands.describe(ro_channel0="The channel that you want to link, without the #")
 async def setup(interaction: discord.Interaction,
