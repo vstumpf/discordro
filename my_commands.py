@@ -78,7 +78,7 @@ async def setup(interaction: discord.Interaction,
 
     await interaction.response.defer(ephemeral=True)
 
-    token = await db.generate_token(interaction.guild.id, 50)
+    token = await db.generate_token(interaction.guild.id, 100)
 
     conf = dedent(f"""\
     discord_ip: www.troglodytes.net
