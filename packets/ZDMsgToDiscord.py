@@ -29,7 +29,10 @@ class ZDMsgToDiscord(ZDPacket):
 
     def unpack(self) -> None:
         _, _, self.channel, message = struct.unpack(self.my_fmt, self.data)
-        self.message = message.split(b'\0', 1)[0].decode('utf8')
+        try:
+            self.message = message.split(b'\0', 1)[0].decode('utf8')
+        except UnicodeDecodeError:
+            self.message = message.split(b'\0', 1)[0].decode('latin-1')
 
     async def parse(self, ro: ROServer) -> int:
         if not self.channel:
