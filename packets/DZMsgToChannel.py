@@ -59,7 +59,7 @@ class DZMsgToChannel(DZPacket):
         """
         Set the message of the packet
         """
-        message = rem_uni(msg).encode('ascii')
+        message = msg.encode('latin-1', errors='replace')
         if len(message) > MESSAGE_MAX:
             logger.warning('Message is too long, truncating')
             message = message[:MESSAGE_MAX]
