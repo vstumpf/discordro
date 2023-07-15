@@ -122,7 +122,7 @@ Create `db/import/discord_conf.txt` and add the following:
 {conf}
 ```
 If you need to add any more channels, use the same format. Limit of 5 channels.
-The token is only valid for discord servers of less than 50 users.
+The token is only valid for discord servers of less than 100 users.
 If you need more, you will have to enroll in a subscription.""")
 
     await interaction.followup.send(msg)
