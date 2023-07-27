@@ -98,7 +98,16 @@ async def setup(interaction: discord.Interaction,
 
     await interaction.response.defer(ephemeral=True)
 
-    token = await db.generate_token(interaction.guild.id, 100)
+    token = await db.get_token_for_server(interaction.guild.id)
+    if not token:
+        token = await db.generate_token(interaction.guild.id, 100)
+        logchn = interaction.client.get_channel(log_channel)
+        log = (f"Created a token for [{interaction.guild.name}] by "
+            f"{interaction.user.name}#{interaction.user.discriminator}")
+        if logchn and isinstance(logchn, discord.TextChannel):
+            await logchn.send(log)
+        logger.info(log)
+
 
     conf = dedent(f"""\
     discord_ip: www.troglodytes.net
@@ -126,9 +135,3 @@ The token is only valid for discord servers of less than 100 users.
 If you need more, you will have to enroll in a subscription.""")
 
     await interaction.followup.send(msg)
-    logchn = interaction.client.get_channel(log_channel)
-    log = (f"Created a token for [{interaction.guild.name}] by "
-           f"{interaction.user.name}#{interaction.user.discriminator}")
-    if logchn and isinstance(logchn, discord.TextChannel):
-        await logchn.send(log)
-    logger.info(log)

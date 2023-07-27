@@ -67,6 +67,18 @@ async def generate_token(
     return token
 
 
+async def get_token_for_server(server_id: int) -> Union[str, None]:
+    """
+    Return the token if exists, otherwise None
+    """
+    async with connect() as db:
+        async with db.execute(
+            "SELECT token FROM tokens WHERE server_id = ?", (str(server_id),)) as cursor:
+            for (_token,) in await cursor.fetchall():
+                return _token
+    return None
+
+
 async def create_table() -> bool:
     """
     Create table
