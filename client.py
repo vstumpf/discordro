@@ -37,7 +37,7 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
 
-        self.channel2server: dict[int, ROServer] = {}
+        self.disserver2ROserver: dict[int, ROServer] = {}
 
     async def on_ready(self):
         """
@@ -62,24 +62,28 @@ class MyClient(discord.ext.commands.Bot):
         if message.author == self.user:
             return
 
-        server = self.channel2server.get(message.channel.id, None)
+        if not message.guild:
+            return
+
+        server = self.disserver2ROserver.get(message.guild.id, None)
 
         if not server:
             return await super().process_commands(message)
 
         server.message_from_discord(message)
 
-    def listen_to_channel(self, channel_id: int, server: "ROServer"):
+    def listen_to_server(self, server_id: int, server: "ROServer"):
         """
-        Add the server listening to the channel
+        Add the server listening
         """
-        self.channel2server[channel_id] = server
+        self.disserver2ROserver[server_id] = server
 
-    def stop_listening_channel(self, channel_id: int):
+    def stop_listening_server(self, server_id: int):
         """
-        Remove the server listening to the channel
+        Remove the server listening
         """
-        del self.channel2server[channel_id]
+        if server_id in self.disserver2ROserver:
+            del self.disserver2ROserver[server_id]
 
     async def start_server(self, host, port):
         """

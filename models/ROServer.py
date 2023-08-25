@@ -131,8 +131,7 @@ class ROServer:
         Called when the server connection is closed
         """
         logger.info("Closing ROServer")
-        for ch_id in self.channels:
-            self.client.stop_listening_channel(ch_id)
+        self.client.stop_listening_server(self.server_id)
 
     def add_channel(self, channel_id: int) -> int:
         """
@@ -157,5 +156,6 @@ class ROServer:
             'messages': [],
             'next_send_time': time.time(),
         }
-        self.client.listen_to_channel(channel_id, self)
+
+        self.client.listen_to_server(self.server_id, self)
         return 0
