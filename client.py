@@ -58,7 +58,7 @@ class MyClient(discord.ext.commands.Bot):
         await self.tree.sync(guild=discord.Object(id=admin_guild))
         logger.info('Synced commands!')
 
-
+    # pylint: disable-next=arguments-differ
     async def on_message(self, message: discord.Message):
         if message.author == self.user:
             return
