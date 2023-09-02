@@ -7,8 +7,9 @@ class DZConnectAck(DZPacket):
     """
     DZ packet to ack a new connection
     """
-    header = 0xd02
-    fmt = '<Hb'
+
+    header = 0xD02
+    fmt = "<Hb"
 
     def __init__(self, error_code):
         super().__init__()

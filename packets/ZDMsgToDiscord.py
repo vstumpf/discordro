@@ -12,27 +12,29 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
+
 class ZDMsgToDiscord(ZDPacket):
     """
     ZD packet to send a message from ingame channel to a discord channel
     """
-    header = 0xd04
-    fmt = '<HHQ%ds'
+
+    header = 0xD04
+    fmt = "<HHQ%ds"
     fmt_len = -1
 
     def __init__(self, data: bytearray):
         super().__init__(data)
         self.channel: int = 0
-        self.message: str = ''
+        self.message: str = ""
         self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 12)
         self.unpack()
 
     def unpack(self) -> None:
         _, _, self.channel, message = struct.unpack(self.my_fmt, self.data)
         try:
-            self.message = message.split(b'\0', 1)[0].decode('utf8')
+            self.message = message.split(b"\0", 1)[0].decode("utf8")
         except UnicodeDecodeError:
-            self.message = message.split(b'\0', 1)[0].decode('latin-1')
+            self.message = message.split(b"\0", 1)[0].decode("latin-1")
 
     async def parse(self, ro: ROServer) -> int:
         if not self.channel:
@@ -42,8 +44,10 @@ class ZDMsgToDiscord(ZDPacket):
         if self.channel not in ro.channels:
             return 1
 
-        logger.debug('Good packet! Channel: [%d] | Message: [%s]', self.channel, self.message)
+        logger.debug(
+            "Good packet! Channel: [%d] | Message: [%s]", self.channel, self.message
+        )
 
-        ro.channels[self.channel]['messages'].append(self.message)
+        ro.channels[self.channel]["messages"].append(self.message)
 
         return 0

@@ -16,8 +16,9 @@ class ZDKeepAlive(ZDPacket):
     """
     ZD Packet from server to keep connection alive
     """
-    fmt = '<H'
-    header = 0x0d07
+
+    fmt = "<H"
+    header = 0x0D07
 
     def unpack(self) -> None:
         pass

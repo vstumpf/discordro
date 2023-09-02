@@ -30,14 +30,17 @@ async def check_token(server_id: int, members: int, token: str) -> int:
     """
     async with connect() as db:
         async with db.execute(
-            "SELECT server_id, max_members FROM tokens WHERE token = ?", (token,)) as cursor:
-            for (_server_id, _max_members) in await cursor.fetchall():
+            "SELECT server_id, max_members FROM tokens WHERE token = ?", (token,)
+        ) as cursor:
+            for _server_id, _max_members in await cursor.fetchall():
                 if server_id != int(_server_id):
                     logger.error("server_id doesn't match")
                     return 2
 
                 if members > _max_members:
-                    logger.warning("Max members %d is less than %d", _max_members, members)
+                    logger.warning(
+                        "Max members %d is less than %d", _max_members, members
+                    )
                     return 3
 
                 logger.debug("Token and server_id found!")
@@ -48,8 +51,8 @@ async def check_token(server_id: int, members: int, token: str) -> int:
 
 
 async def generate_token(
-        server_id: int, max_members: int,
-        /, token: Union[str, None] = None) -> str:
+    server_id: int, max_members: int, /, token: Union[str, None] = None
+) -> str:
     """
     Validate token and server_id
     True on success, False on failure
@@ -58,11 +61,14 @@ async def generate_token(
         token = secrets.token_urlsafe(20)
     expiration = datetime.datetime.now() + datetime.timedelta(days=1)
     async with connect() as db:
-        await db.execute("""
+        await db.execute(
+            """
         INSERT INTO tokens(
             server_id, token, max_members, expiration)
         VALUES (?, ?, ?, ?)
-        """, (str(server_id), token, max_members, expiration))
+        """,
+            (str(server_id), token, max_members, expiration),
+        )
         await db.commit()
     return token
 
@@ -73,25 +79,39 @@ async def get_token_for_server(server_id: int) -> Union[str, None]:
     """
     async with connect() as db:
         async with db.execute(
-            "SELECT token FROM tokens WHERE server_id = ?", (str(server_id),)) as cursor:
+            "SELECT token FROM tokens WHERE server_id = ?", (str(server_id),)
+        ) as cursor:
             for (_token,) in await cursor.fetchall():
                 return _token
     return None
 
 
-async def create_table() -> bool:
+async def create_tables() -> bool:
     """
     Create table
     """
     async with connect() as db:
-        await db.execute("""
+        await db.execute(
+            """
         CREATE TABLE IF NOT EXISTS tokens (
             server_id TEXT,
             token TEXT UNIQUE,
             max_members INTEGER,
             expiration timestamp
         )
-        """)
+        """
+        )
+
+        await db.execute(
+            """
+        CREATE TABLE IF NOT EXISTS request_channels (
+            server_id TEXT,
+            account_id INTEGER,
+            channel_id TEXT,
+        )
+        """
+        )
+
         await db.commit()
     return True
 
@@ -101,8 +121,10 @@ async def drop_table(really: bool = False) -> bool:
     if not really:
         return False
     async with connect() as db:
-        await db.execute("""
+        await db.execute(
+            """
         DROP TABLE tokens
-        """)
+        """
+        )
         await db.commit()
     return True

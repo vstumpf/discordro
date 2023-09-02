@@ -9,6 +9,7 @@ from packets.Packet import DZPacket, Packet
 from packets.PacketDict import zd_packet_dict
 
 from .ROServer import ROServer
+
 if TYPE_CHECKING:
     from client import MyClient
 
@@ -28,16 +29,22 @@ class SocketDataHandler:
         """
         What we call on connect
         """
-        logger.debug("New connection from %s! Creating a handler",
-                     writer.get_extra_info('peername'))
+        logger.debug(
+            "New connection from %s! Creating a handler",
+            writer.get_extra_info("peername"),
+        )
         handler = SocketDataHandler(reader, writer, SocketDataHandler.client)
 
         asyncio.get_event_loop().create_task(handler.read())
         asyncio.get_event_loop().create_task(handler.write())
         asyncio.get_event_loop().create_task(handler.process())
 
-    def __init__(self, reader: asyncio.StreamReader,
-                 writer: asyncio.StreamWriter, client: "MyClient"):
+    def __init__(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        client: "MyClient",
+    ):
         self.reader = reader
         self.writer = writer
 
@@ -64,14 +71,13 @@ class SocketDataHandler:
                 self.writer.write(self.wfifo)
                 self.wfifo.clear()
                 await self.writer.drain()
-            await asyncio.sleep(.1)
+            await asyncio.sleep(0.1)
 
         # run the send one last time, in case there's an error
         if len(self.wfifo):
             self.writer.write(self.wfifo)
             self.wfifo.clear()
             await self.writer.drain()
-
 
     async def process(self):
         """
@@ -109,7 +115,7 @@ class SocketDataHandler:
                     break
 
             await self.ro.run()
-            await asyncio.sleep(.3)
+            await asyncio.sleep(0.3)
         logger.debug("Finished process()")
         await self.close()
 
@@ -127,7 +133,7 @@ class SocketDataHandler:
         """
         if not self.ro:
             return
-        logger.debug("Closing handler for %s!", self.writer.get_extra_info('peername'))
+        logger.debug("Closing handler for %s!", self.writer.get_extra_info("peername"))
         self.writer.close()
         await self.writer.wait_closed()
         self.ro.on_close()

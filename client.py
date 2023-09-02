@@ -36,6 +36,7 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(setup)
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
+        # add command to delete a request channel in the request category
 
         self.disserver2ROserver: dict[int, ROServer] = {}
 
@@ -45,7 +46,7 @@ class MyClient(discord.ext.commands.Bot):
         """
         logger.info("We have logged into discord as %s", self.user)
 
-        await db.create_table()
+        await db.create_tables()
 
         SocketDataHandler.client = self
         server = await self.start_server('0.0.0.0', 7851)

@@ -16,8 +16,9 @@ class ZDChannelConf(ZDPacket):
     """
     ZD packet from the server to send a channel config
     """
-    fmt = '<HHH'
-    header = 0x0d05
+
+    fmt = "<HHH"
+    header = 0x0D05
     fmt_len = -1
 
     def __init__(self, data: bytearray):
@@ -28,14 +29,15 @@ class ZDChannelConf(ZDPacket):
         self.unpack()
 
     def unpack(self) -> None:
-        _, self.length, self.count = struct.unpack(self.fmt, self.data[:struct.calcsize(self.fmt)])
+        _, self.length, self.count = struct.unpack(
+            self.fmt, self.data[: struct.calcsize(self.fmt)]
+        )
         for i in range(self.count):
             self.channels.append(struct.unpack_from("Q", self.data, 6 + i * 8)[0])
 
     async def parse(self, ro: ROServer) -> int:
-
         if ro.state != ROServer.STATE_AUTHENTICATED:
-            logger.warning('Client sent packet without authenticating')
+            logger.warning("Client sent packet without authenticating")
             return 1
 
         bad_channels = []

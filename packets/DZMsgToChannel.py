@@ -11,7 +11,7 @@ printable = set(string.printable)
 
 def rem_uni(s: str) -> str:
     """Remove unprintable characters"""
-    return ''.join(filter(lambda x: x in printable, s))
+    return "".join(filter(lambda x: x in printable, s))
 
 
 CHAT_SIZE_MAX = 256
@@ -25,8 +25,9 @@ class DZMsgToChannel(DZPacket):
     """
     DZ packet to send a message from the discord channel to an ingame channel
     """
-    header = 0xd03
-    fmt = '<HHQ24s%ss'
+
+    header = 0xD03
+    fmt = "<HHQ24s%ss"
     fmt_len = -1
 
     def __init__(self, channel: int, username: str, discriminator: str, message: str):
@@ -39,29 +40,32 @@ class DZMsgToChannel(DZPacket):
         pkt_len = 2 + 2 + 8 + (USERNAME_MAX + 1) + len(self.message) + 1
         my_fmt = self.fmt % (len(self.message) + 1)
         self.data = struct.pack(
-            my_fmt, self.header, pkt_len, self.channel, self.username, self.message)
+            my_fmt, self.header, pkt_len, self.channel, self.username, self.message
+        )
         return self.data
 
     def set_username(self, uname: str, discri: str) -> None:
         """
         Set the username of the packet
         """
-        username = rem_uni(uname).encode('ascii')
-        discriminator = discri.encode('ascii')
+        username = rem_uni(uname).encode("ascii")
+        discriminator = discri.encode("ascii")
 
         # truncate username to DISCORD_USERNAME_MAX
-        username = username[:DISCORD_USERNAME_MAX] + '#'.encode('ascii') + discriminator
+        username = username[:DISCORD_USERNAME_MAX] + "#".encode("ascii") + discriminator
         if len(username) > USERNAME_MAX:
-            raise RuntimeError(f'Username must be no more than {USERNAME_MAX} characters')
+            raise RuntimeError(
+                f"Username must be no more than {USERNAME_MAX} characters"
+            )
         self.username = username
 
     def set_message(self, msg: str) -> None:
         """
         Set the message of the packet
         """
-        message = msg.encode('latin-1', errors='replace')
+        message = msg.encode("latin-1", errors="replace")
         if len(message) > MESSAGE_MAX:
-            logger.warning('Message is too long, truncating')
+            logger.warning("Message is too long, truncating")
             message = message[:MESSAGE_MAX]
         self.message = message
 

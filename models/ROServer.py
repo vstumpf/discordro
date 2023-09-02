@@ -76,18 +76,20 @@ class ROServer:
         # logger.debug('checking socket')
         for channel_id, ch in self.channels.items():
             # logger.debug('checking channel')
-            if not ch['messages']:
+            if not ch["messages"]:
                 continue
             current_time = time.time()
-            if current_time < ch['next_send_time']:
+            if current_time < ch["next_send_time"]:
                 continue
             chn = self.client.get_channel(channel_id)
             if not chn or not isinstance(chn, discord.TextChannel):
                 continue
-            s = '\n'.join(ch['messages'])
-            await chn.send(s, suppress_embeds=True, allowed_mentions=discord.AllowedMentions.none())
-            ch['next_send_time'] = current_time + 1
-            ch['messages'] = []
+            s = "\n".join(ch["messages"])
+            await chn.send(
+                s, suppress_embeds=True, allowed_mentions=discord.AllowedMentions.none()
+            )
+            ch["next_send_time"] = current_time + 1
+            ch["messages"] = []
         # logger.debug('checked sockets')
 
     def message_from_discord(self, message: discord.Message):
@@ -104,8 +106,12 @@ class ROServer:
             # this should already be checked, but make sure
             return
 
-        pkt = DZMsgToChannel(message.channel.id, message.author.name, message.author.discriminator,
-                             self.process_message_content(message.clean_content), )
+        pkt = DZMsgToChannel(
+            message.channel.id,
+            message.author.name,
+            message.author.discriminator,
+            self.process_message_content(message.clean_content),
+        )
         self.sd.send_packet(pkt)
 
     @staticmethod
@@ -113,7 +119,7 @@ class ROServer:
         """
         This converts the emojis from <:growlithe:1042611971620610099> to :growlithe:
         """
-        content = re.sub(r'<(:[a-zA-Z0-9]*:)\d+>', r'\1', content)
+        content = re.sub(r"<(:[a-zA-Z0-9]*:)\d+>", r"\1", content)
         return content
 
     async def parse_packet(self, packet: ZDPacket) -> int:
@@ -143,18 +149,20 @@ class ROServer:
         chn = self.client.get_channel(channel_id)
 
         if not chn or not isinstance(chn, discord.TextChannel):
-            logger.warning('channel with id %d not found', channel_id)
+            logger.warning("channel with id %d not found", channel_id)
             return 1
 
         if chn.guild.id != self.server_id:
-            logger.warning('channel with id %d not in server %d', channel_id, self.server_id)
+            logger.warning(
+                "channel with id %d not in server %d", channel_id, self.server_id
+            )
             return 1
 
         logger.info("Adding channel %d!", channel_id)
 
         self.channels[channel_id] = {
-            'messages': [],
-            'next_send_time': time.time(),
+            "messages": [],
+            "next_send_time": time.time(),
         }
 
         self.client.listen_to_server(self.server_id, self)

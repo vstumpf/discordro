@@ -13,19 +13,20 @@ class Packet(ABC):
     """
     Abstract class for a packet
     """
+
     header: int = 0
-    fmt: str = ''
+    fmt: str = ""
     fmt_len: int = 0
 
     def __init__(self):
-        self.data: bytes = b''
+        self.data: bytes = b""
 
     def get_header(self, *, as_string=False) -> Union[int, str]:
         """
         return the header either as a string or int
         """
         if as_string:
-            return format(self.header, '#06x')
+            return format(self.header, "#06x")
         return self.header
 
     @classmethod
@@ -33,14 +34,14 @@ class Packet(ABC):
         """
         Unpack the header
         """
-        return struct.unpack('<H', buffer)[0]
+        return struct.unpack("<H", buffer)[0]
 
     @classmethod
     def get_var_len_buffer(cls, buffer: bytes) -> int:
         """
         Unpack the variable length buffer
         """
-        return struct.unpack('<HH', buffer[:4])[1]
+        return struct.unpack("<HH", buffer[:4])[1]
 
     def get_var_len(self) -> int:
         """
@@ -54,7 +55,7 @@ class Packet(ABC):
         Return whether or not the character is a control character
         """
         # c = ord(c)
-        if (c >= 0 and c <= 0x1f) or c == 0x7f:
+        if (c >= 0 and c <= 0x1F) or c == 0x7F:
             return True
         return False
 
@@ -64,18 +65,18 @@ class Packet(ABC):
         Return the data as a formatted string
         """
         i = 0
-        s = '    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n'
-        asc = ''
-        buf = ''
+        s = "    00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F    0123456789ABCDEF\n"
+        asc = ""
+        buf = ""
         for i, c in enumerate(buffer):
-            asc += '.' if Packet.iscntrl(c) else str(chr(c))
-            buf += f'{c:02X} '
+            asc += "." if Packet.iscntrl(c) else str(chr(c))
+            buf += f"{c:02X} "
             if (i % 16) == 15:
-                s += f'{i // 16:03X} {buf}   {asc}\n'
-                asc = ''
-                buf = ''
+                s += f"{i // 16:03X} {buf}   {asc}\n"
+                asc = ""
+                buf = ""
         if i % 16 != 0:
-            s += f'{i // 16:03X} {buf:-48s}   {asc:-16s}\n'
+            s += f"{i // 16:03X} {buf:-48s}   {asc:-16s}\n"
         return s
 
 
@@ -83,6 +84,7 @@ class DZPacket(Packet):
     """
     Base class of a DZ Packet
     """
+
     @abstractmethod
     def pack(self) -> bytes:
         """

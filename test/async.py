@@ -56,7 +56,7 @@ class EchoHandler:
                 self.writer.write(self.wfifo)
                 self.wfifo.clear()
                 await self.writer.drain()
-            await asyncio.sleep(.1)
+            await asyncio.sleep(0.1)
         logger.info("write task ended")
 
     async def process(self):
@@ -72,7 +72,7 @@ class EchoHandler:
                 self.wfifo.extend(self.rfifo)
                 self.rfifo.clear()
             gc.collect()
-            await asyncio.sleep(.3)
+            await asyncio.sleep(0.3)
         logger.info("process task ended")
 
 
@@ -80,17 +80,20 @@ class EchoHandler:
 async def on_ready():
     def factory():
         reader = asyncio.StreamReader(loop=client.loop)
-        protocol = asyncio.StreamReaderProtocol(reader, EchoHandler.on_connect, loop=client.loop)
+        protocol = asyncio.StreamReaderProtocol(
+            reader, EchoHandler.on_connect, loop=client.loop
+        )
         return protocol
 
-    server = await client.loop.create_server(factory, '0.0.0.0', 12345)
+    server = await client.loop.create_server(factory, "0.0.0.0", 12345)
 
-    addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
-    logger.info(f'Serving tcp on {addrs}')
+    addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
+    logger.info(f"Serving tcp on {addrs}")
 
 
 async def main():
     async with client:
         await client.start(client_token)
+
 
 asyncio.run(main())

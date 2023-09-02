@@ -7,8 +7,9 @@ class DZKeepAliveAck(DZPacket):
     """
     DZ Packet to ack a keepalive packet
     """
-    header = 0xd08
-    fmt = '<H'
+
+    header = 0xD08
+    fmt = "<H"
 
     def pack(self):
         self.data = struct.pack(self.fmt, self.header)

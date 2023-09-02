@@ -9,8 +9,9 @@ class DZChannelConfAck(DZPacket):
     """
     DZ packet to ack the channel conf
     """
-    header = 0xd06
-    fmt = '<HHH'
+
+    header = 0xD06
+    fmt = "<HHH"
 
     def __init__(self, channels: List[int]):
         super().__init__()
@@ -18,7 +19,9 @@ class DZChannelConfAck(DZPacket):
 
     def pack(self):
         count = len(self.channels)
-        my_fmt = DZChannelConfAck.fmt + 'Q' * count
+        my_fmt = DZChannelConfAck.fmt + "Q" * count
 
-        self.data = struct.pack(my_fmt, self.header, struct.calcsize(my_fmt), count, *self.channels)
+        self.data = struct.pack(
+            my_fmt, self.header, struct.calcsize(my_fmt), count, *self.channels
+        )
         return self.data
