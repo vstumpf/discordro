@@ -98,3 +98,9 @@ class MyClient(discord.ext.commands.Bot):
             return protocol
 
         return await self.loop.create_server(factory, host, port)
+
+    async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
+        if channel.guild.id not in self.disserver2ROserver:
+            return
+        
+        await self.disserver2ROserver[channel.guild.id].del_channel(channel.id)

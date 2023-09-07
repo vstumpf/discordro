@@ -1,12 +1,13 @@
 import logging
 import re
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Union
 import discord
 
 import db
 
 from packets.DZMsgToChannel import DZMsgToChannel
+from packets.DZRequestResponse import DZRequestResponse
 from packets.Packet import ZDPacket
 
 if TYPE_CHECKING:
@@ -31,8 +32,10 @@ class ROServer:
         self.client = client
         self.sd = socket_data
         self.state = ROServer.STATE_NEW
-        self.channels = {}
+        self.channels: dict[int, dict[str, Any]] = {}
         self.server_id = 0
+        self.request_category = 0
+        self.is_premium = False
 
     def __del__(self):
         logger.info("Deleting ROServer")
@@ -55,10 +58,13 @@ class ROServer:
             logger.error("Guild member count failed for %d, assuming 0", server_id)
             members = 0
 
-        err_code = await db.check_token(server_id, members, token)
+        err_code, is_premium = await db.check_token(server_id, members, token)
 
         if err_code == 0:
             self.server_id = server_id
+            self.is_premium = is_premium
+
+            await self.fetch_request_channels()
             return True
 
         if err_code == 1:
@@ -106,12 +112,24 @@ class ROServer:
             # this should already be checked, but make sure
             return
 
-        pkt = DZMsgToChannel(
-            message.channel.id,
-            message.author.name,
-            message.author.discriminator,
-            self.process_message_content(message.clean_content),
-        )
+        if "request" in self.channels[message.channel.id]:
+            msg = "%s(%s): %s" % (
+                message.author.display_name,
+                message.author.name,
+                message.clean_content,
+            )
+
+            pkt = DZRequestResponse(
+                self.channels[message.channel.id]["request"],
+                self.process_message_content(msg),
+            )
+        else:
+            pkt = DZMsgToChannel(
+                message.channel.id,
+                message.author.name,
+                message.author.discriminator,
+                self.process_message_content(message.clean_content),
+            )
         self.sd.send_packet(pkt)
 
     @staticmethod
@@ -139,9 +157,11 @@ class ROServer:
         logger.info("Closing ROServer")
         self.client.stop_listening_server(self.server_id)
 
-    def add_channel(self, channel_id: int) -> int:
+    def add_channel(self, channel_id: int, account_id: Union[int, None] = None) -> int:
         """
         Try to add channel
+
+        If
 
         Return 0 on success, 1 on failure
         """
@@ -165,5 +185,92 @@ class ROServer:
             "next_send_time": time.time(),
         }
 
+        if account_id:
+            self.channels[channel_id]["request"] = account_id
+
         self.client.listen_to_server(self.server_id, self)
         return 0
+
+    async def set_request_category(self, category_id: int) -> int:
+        """
+        Check the request category, if it exists, have perms, etc
+        0 - ok
+        1 - chn doesn't exist
+        2 - chn not in guild
+        3 - chn not a category
+        4 - we don't have manage channel permissions
+        5 - you aint premium
+        """
+        if not self.is_premium:
+            return 5
+
+        chn = self.client.get_channel(category_id)
+        if not chn:
+            return 1
+
+        if not isinstance(chn, discord.CategoryChannel):
+            return 3
+
+        if chn.guild.id != self.server_id:
+            return 2
+
+        guild = self.client.get_guild(self.server_id)
+        if not guild:
+            return 4
+
+        if not chn.permissions_for(guild.me).manage_channels:
+            return 4
+
+        self.request_category = category_id
+        return 0
+
+    async def get_request_channel_for_accountid(self, account_id: int) -> int:
+        """
+        Find request channel for account id. If not exists, create a channel and return channel id
+        """
+        chan_id = await db.get_request_channel_for_accountid(self.server_id, account_id)
+        if chan_id:
+            return chan_id
+
+        guild = self.client.get_guild(self.server_id)
+        if not guild:
+            return 0
+
+        category = guild.get_channel(self.request_category)
+        if not category or not isinstance(category, discord.CategoryChannel):
+            return 0
+
+        chan_id = (
+            await guild.create_text_channel(
+                name=str(account_id),
+                category=category,
+                reason="Creating channel for request",
+            )
+        ).id
+
+        await db.set_request_channel_for_accountid(self.server_id, account_id, chan_id)
+
+        self.add_channel(chan_id, account_id=account_id)
+        return chan_id
+
+    async def fetch_request_channels(self):
+        """
+        Fetch all request channels, add them to listening
+        """
+        logger.debug("Trying to fetch channels for server %d", self.server_id)
+        channels = await db.get_all_channels_for_server(self.server_id)
+        for channel_id, account_id in channels:
+            logger.debug("Channel [%d], AccountId[%d]", channel_id, account_id)
+            if not self.client.get_channel(channel_id):
+                logger.debug("\tDoes not exist")
+                await db.del_channel(self.server_id, channel_id)
+                continue
+            self.add_channel(channel_id, account_id)
+
+    async def del_channel(self, channel_id: int):
+        if channel_id not in self.channels:
+            return
+        
+        del self.channels[channel_id]
+
+        await db.del_channel(self.server_id, channel_id)

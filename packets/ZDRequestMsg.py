@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import logging
+import struct
+from typing import TYPE_CHECKING
+
+from .Packet import ZDPacket
+
+if TYPE_CHECKING:
+    from models.ROServer import ROServer
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+
+class ZDRequestMsg(ZDPacket):
+    """
+    ZD packet to send a request to a channel in discord
+    """
+
+    header = 0xD09
+    fmt = "<HHL%ds"
+    fmt_len = -1
+
+    def __init__(self, data: bytearray):
+        super().__init__(data)
+        self.account_id: int = 0
+        self.message: str = ""
+        self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 8)
+        self.unpack()
+
+    def unpack(self) -> None:
+        _, _, self.account_id, message = struct.unpack(self.my_fmt, self.data)
+        try:
+            self.message = message.split(b"\0", 1)[0].decode("utf8")
+        except UnicodeDecodeError:
+            self.message = message.split(b"\0", 1)[0].decode("latin-1")
+
+    async def parse(self, ro: ROServer) -> int:
+        if not self.account_id:
+            return 1
+        if not self.message:
+            return 1
+
+        chan_id = await ro.get_request_channel_for_accountid(self.account_id)
+
+        if chan_id not in ro.channels:
+            return 1
+
+        logger.debug(
+            "Good packet! Channel: [%d] | Message: [%s]", chan_id, self.message
+        )
+
+        ro.channels[chan_id]["messages"].append(self.message)
+
+        return 0

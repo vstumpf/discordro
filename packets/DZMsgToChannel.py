@@ -2,6 +2,8 @@ import logging
 import string
 import struct
 
+import emoji
+
 from packets.Packet import DZPacket
 
 logger = logging.getLogger(__name__)
@@ -63,7 +65,7 @@ class DZMsgToChannel(DZPacket):
         """
         Set the message of the packet
         """
-        message = msg.encode("latin-1", errors="replace")
+        message = rem_uni(emoji.demojize(msg)).encode("latin-1", errors="replace")
         if len(message) > MESSAGE_MAX:
             logger.warning("Message is too long, truncating")
             message = message[:MESSAGE_MAX]
