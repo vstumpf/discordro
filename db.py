@@ -30,7 +30,8 @@ async def check_token(server_id: int, members: int, token: str) -> tuple[int, bo
     """
     async with connect() as db:
         async with db.execute(
-            "SELECT server_id, max_members, premium FROM tokens WHERE token = ?", (token,)
+            "SELECT server_id, max_members, premium FROM tokens WHERE token = ?",
+            (token,),
         ) as cursor:
             for _server_id, _max_members, _is_premium in await cursor.fetchall():
                 if server_id != int(_server_id):
@@ -130,7 +131,10 @@ async def drop_table(really: bool = False) -> bool:
         await db.commit()
     return True
 
-async def get_request_channel_for_accountid(server_id: int, account_id: int) -> Union[int, None]:
+
+async def get_request_channel_for_accountid(
+    server_id: int, account_id: int
+) -> Union[int, None]:
     """
     Return the channel id for server/account id if exists, otherwise None
     """
@@ -140,13 +144,17 @@ async def get_request_channel_for_accountid(server_id: int, account_id: int) -> 
 SELECT channel_id FROM request_channels
 WHERE
     server_id = ?
-AND account_id = ?""", (str(server_id), account_id)
+AND account_id = ?""",
+            (str(server_id), account_id),
         ) as cursor:
             for (_channel_id,) in await cursor.fetchall():
                 return int(_channel_id)
     return None
 
-async def set_request_channel_for_accountid(server_id: int, account_id: int, chan_id: int) -> None:
+
+async def set_request_channel_for_accountid(
+    server_id: int, account_id: int, chan_id: int
+) -> None:
     """
     Return the channel id for server/account id if exists, otherwise None
     """
@@ -154,34 +162,43 @@ async def set_request_channel_for_accountid(server_id: int, account_id: int, cha
         await db.execute(
             """
 INSERT INTO request_channels(server_id, account_id, channel_id)
-VALUES (?, ?, ?)""", (str(server_id), account_id, str(chan_id))
+VALUES (?, ?, ?)""",
+            (str(server_id), account_id, str(chan_id)),
         )
         await db.commit()
     return None
+
 
 async def get_all_channels_for_server(server_id: int) -> List[Tuple[int, int]]:
     """
     Return all channels for this server_id
     """
-    l : List[Tuple[int, int]] = []
+    l: List[Tuple[int, int]] = []
 
     async with connect() as db:
-        async with db.execute("""
+        async with db.execute(
+            """
 SELECT channel_id, account_id
 FROM request_channels
 WHERE
-    server_id = ?""", (str(server_id),)) as cursor:
-            for (channel_id, account_id) in await cursor.fetchall():
+    server_id = ?""",
+            (str(server_id),),
+        ) as cursor:
+            for channel_id, account_id in await cursor.fetchall():
                 l.append((int(channel_id), account_id))
 
     return l
+
 
 async def del_channel(server_id: int, channel_id: int):
     """
     Delete channel from table
     """
     async with connect() as db:
-        await db.execute("""
+        await db.execute(
+            """
 DELETE FROM request_channels
-WHERE server_id = ? AND channel_id = ?""", (str(server_id), str(channel_id)))
+WHERE server_id = ? AND channel_id = ?""",
+            (str(server_id), str(channel_id)),
+        )
         await db.commit()

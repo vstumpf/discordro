@@ -49,14 +49,14 @@ class MyClient(discord.ext.commands.Bot):
         await db.create_tables()
 
         SocketDataHandler.client = self
-        server = await self.start_server('0.0.0.0', 7851)
-        addrs = ', '.join(str(sock.getsockname()) for sock in server.sockets)
-        logger.info('Serving tcp on %s', addrs)
+        server = await self.start_server("0.0.0.0", 7851)
+        addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
+        logger.info("Serving tcp on %s", addrs)
 
-        logger.info('Syncing commands...')
+        logger.info("Syncing commands...")
         await self.tree.sync()
         await self.tree.sync(guild=discord.Object(id=admin_guild))
-        logger.info('Synced commands!')
+        logger.info("Synced commands!")
 
     # pylint: disable-next=arguments-differ
     async def on_message(self, message: discord.Message):
@@ -90,11 +90,12 @@ class MyClient(discord.ext.commands.Bot):
         """
         Start the server
         """
+
         def factory():
             reader = asyncio.StreamReader(loop=self.loop)
-            protocol = asyncio.StreamReaderProtocol(reader,
-                                                    SocketDataHandler.on_connect,
-                                                    loop=self.loop)
+            protocol = asyncio.StreamReaderProtocol(
+                reader, SocketDataHandler.on_connect, loop=self.loop
+            )
             return protocol
 
         return await self.loop.create_server(factory, host, port)
@@ -102,5 +103,5 @@ class MyClient(discord.ext.commands.Bot):
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
         if channel.guild.id not in self.disserver2ROserver:
             return
-        
+
         await self.disserver2ROserver[channel.guild.id].del_channel(channel.id)

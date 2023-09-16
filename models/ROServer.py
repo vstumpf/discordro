@@ -270,7 +270,7 @@ class ROServer:
     async def del_channel(self, channel_id: int):
         if channel_id not in self.channels:
             return
-        
+
         del self.channels[channel_id]
 
         await db.del_channel(self.server_id, channel_id)
