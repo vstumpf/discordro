@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 from .Packet import ZDPacket
 
+from discord.utils import escape_markdown
+
 if TYPE_CHECKING:
     from models.ROServer import ROServer
 
@@ -35,6 +37,8 @@ class ZDMsgToDiscord(ZDPacket):
             self.message = message.split(b"\0", 1)[0].decode("utf8")
         except UnicodeDecodeError:
             self.message = message.split(b"\0", 1)[0].decode("latin-1")
+
+        self.message = escape_markdown(self.message)
 
     async def parse(self, ro: ROServer) -> int:
         if not self.channel:
