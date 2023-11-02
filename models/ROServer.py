@@ -6,6 +6,8 @@ import discord
 
 import db
 
+from models.ServerConfig import ServerConfig
+
 from packets.DZMsgToChannel import DZMsgToChannel
 from packets.DZRequestResponse import DZRequestResponse
 from packets.Packet import ZDPacket
@@ -36,6 +38,7 @@ class ROServer:
         self.server_id = 0
         self.request_category = 0
         self.is_premium = False
+        self.server_config: ServerConfig = ServerConfig()
 
     def __del__(self):
         logger.info("Deleting ROServer")
@@ -65,6 +68,7 @@ class ROServer:
             self.is_premium = is_premium
 
             await self.fetch_request_channels()
+            await self.server_config.get_config_from_db(server_id=server_id)
             return True
 
         if err_code == 1:
@@ -274,3 +278,6 @@ class ROServer:
         del self.channels[channel_id]
 
         await db.del_channel(self.server_id, channel_id)
+
+    async def reload_server_config(self):
+        await self.server_config.get_config_from_db(server_id=self.server_id)

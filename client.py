@@ -13,6 +13,8 @@ from models.SocketDataHandler import SocketDataHandler
 from config import admin_guild
 from my_commands import generate_token, help_command, setup, usercount
 
+from commands.set_itemlink_url import set_itemlink_url
+
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer
@@ -36,6 +38,7 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(setup)
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
+        self.tree.add_command(set_itemlink_url)
         # add command to delete a request channel in the request category
 
         self.disserver2ROserver: dict[int, ROServer] = {}
@@ -105,3 +108,7 @@ class MyClient(discord.ext.commands.Bot):
             return
 
         await self.disserver2ROserver[channel.guild.id].del_channel(channel.id)
+
+    async def reload_server_config(self, server_id: int):
+        if server_id in self.disserver2ROserver:
+            await self.disserver2ROserver[server_id].reload_server_config()

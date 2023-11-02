@@ -114,6 +114,17 @@ async def create_tables() -> bool:
         """
         )
 
+        await db.execute(
+            """
+        CREATE TABLE IF NOT EXISTS server_configs (
+            server_id TEXT,
+            name TEXT,
+            value TEXT,
+            PRIMARY KEY(server_id, name)
+        )
+        """
+        )
+
         await db.commit()
     return True
 
@@ -202,3 +213,33 @@ WHERE server_id = ? AND channel_id = ?""",
             (str(server_id), str(channel_id)),
         )
         await db.commit()
+
+async def get_server_config(server_id: int) -> dict[str, str]:
+    """
+    Get all configs for this server
+    """
+    d: dict[str, str] = {}
+
+    async with connect() as db:
+        async with db.execute(
+            """
+SELECT name, value
+FROM server_configs
+WHERE server_id = ?""",
+            (str(server_id),),
+        ) as cursor:
+            for name, value in await cursor.fetchall():
+                d[name] = value
+    return d
+
+async def set_server_config(server_id: int, name: str, value: str):
+    """
+    Save a config for this server
+    """
+
+    async with connect() as db:
+        await db.execute("""
+REPLACE INTO server_configs(server_id, name, value)
+VALUES (?, ?, ?)""", (str(server_id), name, value))
+        await db.commit()
+

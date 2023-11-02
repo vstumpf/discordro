@@ -3,6 +3,9 @@ from __future__ import annotations
 import logging
 import struct
 from typing import TYPE_CHECKING
+import re
+
+import urllib.parse
 
 from .Packet import ZDPacket
 
@@ -23,6 +26,8 @@ class ZDMsgToDiscord(ZDPacket):
     header = 0xD04
     fmt = "<HHQ%ds"
     fmt_len = -1
+
+    iteml_regex = re.compile(r"!<!<(\w{5}\d\w+[^<]*)>!>!\[([^\]]*)\]")
 
     def __init__(self, data: bytearray):
         super().__init__(data)
@@ -48,6 +53,16 @@ class ZDMsgToDiscord(ZDPacket):
         if self.channel not in ro.channels:
             return 1
 
+        matches = self.iteml_regex.findall(self.message)
+
+        for match in matches:
+            if ro.server_config.itemlink_url:
+                link = urllib.parse.quote(match[0])
+                # this is a hack to fix discord stripping the escaped % character
+                link = re.sub(r'%25', '%2525', link)
+                self.message = self.iteml_regex.sub(r'[<\2>]('+ ro.server_config.itemlink_url + link + ')', self.message, 1)
+            else:
+                self.message = self.iteml_regex.sub(r'<\2>', self.message, 1)
         logger.debug(
             "Good packet! Channel: [%d] | Message: [%s]", self.channel, self.message
         )
