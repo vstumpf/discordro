@@ -144,7 +144,7 @@ async def setup(
     msg = dedent(
         f"""\
 I've generated a config for you to use!
-Create `db/import/discord_conf.txt` and add the following:
+Create `conf/import/discord_conf.txt` and add the following:
 ```
 {conf}
 ```
