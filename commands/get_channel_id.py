@@ -30,9 +30,15 @@ async def get_channel_id(
 
     await interaction.response.defer(ephemeral=True)
 
-    if not channel:
-        channel = interaction.channel
+    channel_id = 0
+
+    if channel:
+        channel_id = channel.id
+    elif interaction.channel:
+        channel_id = interaction.channel.id
+    else:
+        await interaction.followup.send("No channel was specified")
 
     await interaction.followup.send(
-        f"The channel id for <#{channel.id}> is `{channel.id}`"
+        f"The channel id for <#{channel_id}> is `{channel_id}`"
     )
