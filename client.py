@@ -11,11 +11,13 @@ import db
 from models.SocketDataHandler import SocketDataHandler
 
 from config import admin_guild
-from my_commands import generate_token, help_command, setup, usercount
 
 from commands.set_itemlink_url import set_itemlink_url
 from commands.get_channel_id import get_channel_id
-
+from commands.setup import setup
+from commands.generate_token import generate_token
+from commands.help import help_command
+from commands.usercount import usercount
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer

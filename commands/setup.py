@@ -9,72 +9,8 @@ import db
 
 from config import log_channel
 
+
 logger = logging.getLogger(__name__)
-
-
-def check_if_it_is_me(interaction: discord.Interaction) -> bool:
-    """
-    Check if the person running the interaction is me
-    """
-    return interaction.user.id == 91724458082963456
-
-
-@app_commands.command(description="Generate a token for a given server_id")
-async def generate_token(
-    interaction: discord.Interaction, guild_id_str: str, max_members: int
-):
-    """
-    Command for generating a token
-    """
-
-    if not check_if_it_is_me(interaction):
-        return await interaction.response.send_message("Wrong user")
-
-    guild_id = int(guild_id_str)
-    token = await db.generate_token(guild_id, max_members)
-    await interaction.response.send_message(
-        f"Token for {guild_id}, {max_members} is `{token}`!"
-    )
-
-
-@app_commands.command(name="help", description="General help and info")
-async def help_command(interaction: discord.Interaction):
-    """
-    Some basic info/help for the user
-    """
-    await interaction.response.defer(ephemeral=True)
-    await interaction.followup.send(
-        """\
-Author: nitrous#0001
-
-For more help, check out the discord here: https://discord.com/invite/qqC7qbr
-Check out my other products here: https://www.troglodytes.net/
-
-I will only contact you through the discord server."""
-    )
-
-
-@app_commands.command(description="Test number of users")
-async def usercount(interaction: discord.Interaction):
-    """
-    Print the user_count that we use
-    """
-
-    await interaction.response.defer(ephemeral=True)
-
-    if not interaction.guild:
-        await interaction.followup.send("We can't find your guild, is there a problem?")
-        return
-
-    if interaction.user.id != interaction.guild.owner_id:
-        await interaction.followup.send("You're not the owner of this discord!")
-        return
-
-    await interaction.followup.send(
-        "We are currently reporting about "
-        f"{interaction.guild.member_count}"
-        " members in your guild."
-    )
 
 
 @app_commands.command(description="Set up the bot")
