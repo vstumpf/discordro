@@ -3,7 +3,7 @@ import logging
 from discord import app_commands
 import discord
 
-import db
+from commands.utils import update_server_info
 
 logger = logging.getLogger(__name__)
 
@@ -42,3 +42,4 @@ async def get_channel_id(
     await interaction.followup.send(
         f"The channel id for <#{channel_id}> is `{channel_id}`"
     )
+    await update_server_info(interaction)

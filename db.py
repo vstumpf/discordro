@@ -8,6 +8,8 @@ import aiosqlite
 
 import config
 
+from models.ServerInfo import ServerInfo
+
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -125,6 +127,18 @@ async def create_tables() -> bool:
         """
         )
 
+        await db.execute(
+            """
+        CREATE TABLE IF NOT EXISTS server_info (
+            server_id TEXT,
+            server_name TEXT,
+            owner_id TEXT,
+            owner_name TEXT,
+            PRIMARY KEY(server_id)
+        )
+        """
+        )
+
         await db.commit()
     return True
 
@@ -214,6 +228,7 @@ WHERE server_id = ? AND channel_id = ?""",
         )
         await db.commit()
 
+
 async def get_server_config(server_id: int) -> dict[str, str]:
     """
     Get all configs for this server
@@ -232,14 +247,40 @@ WHERE server_id = ?""",
                 d[name] = value
     return d
 
+
 async def set_server_config(server_id: int, name: str, value: str):
     """
     Save a config for this server
     """
-
     async with connect() as db:
-        await db.execute("""
+        await db.execute(
+            """
 REPLACE INTO server_configs(server_id, name, value)
-VALUES (?, ?, ?)""", (str(server_id), name, value))
+VALUES (?, ?, ?)""",
+            (str(server_id), name, value),
+        )
         await db.commit()
 
+
+async def update_server_info(server_info: ServerInfo):
+    async with connect() as db:
+        await db.execute(
+            """
+INSERT INTO server_info(server_id, server_name, owner_id, owner_name)
+VALUES (?, ?, ?, ?)
+ON CONFLICT(server_id) DO UPDATE SET
+    owner_id=excluded.owner_id,
+    owner_name=excluded.owner_name
+WHERE
+    server_info.owner_name <> excluded.owner_name
+    AND excluded.owner_name IS NOT NULL
+    AND excluded.owner_name <> \"\"
+    """,
+            (
+                server_info.server_id,
+                server_info.server_name,
+                server_info.owner_id,
+                server_info.owner_name,
+            ),
+        )
+        await db.commit()

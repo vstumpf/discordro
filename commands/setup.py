@@ -7,8 +7,9 @@ import discord
 
 import db
 
-from config import log_channel
+from commands.utils import update_server_info
 
+from config import log_channel
 
 logger = logging.getLogger(__name__)
 
@@ -90,3 +91,4 @@ If you need more, you will have to enroll in a subscription."""
     )
 
     await interaction.followup.send(msg)
+    await update_server_info(interaction)

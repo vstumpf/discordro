@@ -5,6 +5,8 @@ import discord
 
 import db
 
+from commands.utils import update_server_info
+
 logger = logging.getLogger(__name__)
 
 
@@ -59,3 +61,4 @@ async def set_itemlink_url(interaction: discord.Interaction, url: str | None):
         await interaction.followup.send(
             "The itemlink_url has been unset. Falling back to normal item linking"
         )
+    await update_server_info(interaction)

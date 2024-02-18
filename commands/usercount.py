@@ -3,6 +3,8 @@ import logging
 from discord import app_commands
 import discord
 
+from commands.utils import update_server_info
+
 logger = logging.getLogger(__name__)
 
 
@@ -27,3 +29,5 @@ async def usercount(interaction: discord.Interaction):
         f"{interaction.guild.member_count}"
         " members in your guild."
     )
+
+    await update_server_info(interaction)

@@ -9,6 +9,7 @@ import discord.ext.commands
 import db
 
 from models.SocketDataHandler import SocketDataHandler
+from models.ServerInfo import ServerInfo
 
 from config import admin_guild
 
@@ -65,6 +66,9 @@ class MyClient(discord.ext.commands.Bot):
         await self.tree.sync(guild=discord.Object(id=admin_guild))
         logger.info("Synced commands!")
 
+        for guild in self.guilds:
+            await self.update_server_info(guild)
+
     # pylint: disable-next=arguments-differ
     async def on_message(self, message: discord.Message):
         if message.author == self.user:
@@ -116,3 +120,7 @@ class MyClient(discord.ext.commands.Bot):
     async def reload_server_config(self, server_id: int):
         if server_id in self.disserver2ROserver:
             await self.disserver2ROserver[server_id].reload_server_config()
+
+    async def update_server_info(self, server: discord.Guild):
+        info = ServerInfo.from_guild(server)
+        await db.update_server_info(info)
