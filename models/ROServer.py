@@ -244,13 +244,20 @@ class ROServer:
         if not category or not isinstance(category, discord.CategoryChannel):
             return 0
 
-        chan_id = (
-            await guild.create_text_channel(
-                name=str(account_id),
-                category=category,
-                reason="Creating channel for request",
+        try:
+            chan_id = (
+                await guild.create_text_channel(
+                    name=str(account_id),
+                    category=category,
+                    reason="Creating channel for request",
+                )
+            ).id
+        except RuntimeError:
+            await self.log_to_channel(
+                "Failed to create a new channel for request. "
+                "There is a maximum of 50 channels in a category, you might have to delete some."
             )
-        ).id
+            raise
 
         await db.set_request_channel_for_accountid(self.server_id, account_id, chan_id)
 
@@ -281,3 +288,13 @@ class ROServer:
 
     async def reload_server_config(self):
         await self.server_config.get_config_from_db(server_id=self.server_id)
+
+    async def log_to_channel(self, message: str):
+        if not self.server_config.log_channel:
+            return
+
+        chn = self.client.get_channel(self.server_config.log_channel)
+        if not chn or not isinstance(chn, discord.TextChannel):
+            return
+
+        await chn.send(message)

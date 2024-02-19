@@ -42,7 +42,12 @@ class ZDRequestMsg(ZDPacket):
         if not self.message:
             return 1
 
-        chan_id = await ro.get_request_channel_for_accountid(self.account_id)
+        try:
+            chan_id = await ro.get_request_channel_for_accountid(self.account_id)
+        except RuntimeError:
+            await ro.log_to_channel(
+                "@request handling failed, here's the message: " f"{self.message}"
+            )
 
         if chan_id not in ro.channels:
             return 1

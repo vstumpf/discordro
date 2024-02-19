@@ -14,6 +14,7 @@ from models.ServerInfo import ServerInfo
 from config import admin_guild
 
 from commands.set_itemlink_url import set_itemlink_url
+from commands.set_log_channel import set_log_channel
 from commands.get_channel_id import get_channel_id
 from commands.setup import setup
 from commands.generate_token import generate_token
@@ -43,6 +44,7 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
         self.tree.add_command(set_itemlink_url)
+        self.tree.add_command(set_log_channel)
         self.tree.add_command(get_channel_id)
         # add command to delete a request channel in the request category
 
