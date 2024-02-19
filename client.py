@@ -20,6 +20,7 @@ from commands.setup import setup
 from commands.generate_token import generate_token
 from commands.help import help_command
 from commands.usercount import usercount
+from commands.sync import sync
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer
@@ -40,6 +41,7 @@ class MyClient(discord.ext.commands.Bot):
         super().__init__(command_prefix="!?!", intents=intents)
 
         self.tree.add_command(generate_token, guild=discord.Object(id=admin_guild))
+        self.tree.add_command(sync, guild=discord.Object(id=admin_guild))
         self.tree.add_command(setup)
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
@@ -63,10 +65,10 @@ class MyClient(discord.ext.commands.Bot):
         addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
         logger.info("Serving tcp on %s", addrs)
 
-        logger.info("Syncing commands...")
-        await self.tree.sync()
-        await self.tree.sync(guild=discord.Object(id=admin_guild))
-        logger.info("Synced commands!")
+        # logger.info("Syncing commands...")
+        # await self.tree.sync()
+        # await self.tree.sync(guild=discord.Object(id=admin_guild))
+        # logger.info("Synced commands!")
 
         for guild in self.guilds:
             await self.update_server_info(guild)
