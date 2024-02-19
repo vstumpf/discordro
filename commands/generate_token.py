@@ -5,14 +5,9 @@ import discord
 
 import db
 
+from utils import check_if_it_is_me
+
 logger = logging.getLogger(__name__)
-
-
-def check_if_it_is_me(interaction: discord.Interaction) -> bool:
-    """
-    Check if the person running the interaction is me
-    """
-    return interaction.user.id == 91724458082963456
 
 
 @app_commands.command(description="Generate a token for a given server_id")

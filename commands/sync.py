@@ -3,14 +3,11 @@ import logging
 from discord import app_commands
 import discord
 
+from config import admin_guild
+
+from utils import check_if_it_is_me
+
 logger = logging.getLogger(__name__)
-
-
-def check_if_it_is_me(interaction: discord.Interaction) -> bool:
-    """
-    Check if the person running the interaction is me
-    """
-    return interaction.user.id == 91724458082963456
 
 
 @app_commands.command(name="sync", description="Owner only")
@@ -19,6 +16,8 @@ async def sync(interaction: discord.Interaction):
         return await interaction.response.send_message("Wrong user")
 
     await interaction.response.defer(ephemeral=True)
-    count = await interaction.client.tree.sync()  # type: ignore
+    tree: discord.app_commands.tree.CommandTree = interaction.client.tree  # type: ignore
+    count = await tree.sync()  # type: ignore
+    count.extend(await tree.sync(guild=discord.Object(id=admin_guild)))  # type: ignore
     logger.info("Command tree synced.")
     await interaction.followup.send(f"Synced {len(count)} commands globally")

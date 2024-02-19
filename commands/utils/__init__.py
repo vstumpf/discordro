@@ -16,3 +16,10 @@ async def update_server_info(interaction: Interaction) -> None:
         logger.error(
             "Failed to update server info for %d", interaction.guild_id, exc_info=True
         )
+
+
+def check_if_it_is_me(interaction: Interaction) -> bool:
+    """
+    Check if the person running the interaction is me
+    """
+    return interaction.user.id == 91724458082963456
