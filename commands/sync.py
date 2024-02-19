@@ -5,7 +5,7 @@ import discord
 
 from config import admin_guild
 
-from utils import check_if_it_is_me
+from commands.utils import check_if_it_is_me
 
 logger = logging.getLogger(__name__)
 

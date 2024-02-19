@@ -65,11 +65,6 @@ class MyClient(discord.ext.commands.Bot):
         addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
         logger.info("Serving tcp on %s", addrs)
 
-        # logger.info("Syncing commands...")
-        # await self.tree.sync()
-        # await self.tree.sync(guild=discord.Object(id=admin_guild))
-        # logger.info("Synced commands!")
-
         for guild in self.guilds:
             await self.update_server_info(guild)
 

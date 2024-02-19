@@ -5,7 +5,7 @@ import discord
 
 import db
 
-from utils import check_if_it_is_me
+from commands.utils import check_if_it_is_me
 
 logger = logging.getLogger(__name__)
 
