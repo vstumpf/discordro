@@ -1,7 +1,7 @@
 import logging
 import re
 import time
-from typing import TYPE_CHECKING, Any, Union
+from typing import TYPE_CHECKING, Any, Union, List
 import discord
 
 import db
@@ -83,24 +83,40 @@ class ROServer:
         """
         asyncio callback for run, the main loop
         """
-        # logger.debug('checking socket')
         for channel_id, ch in self.channels.items():
-            # logger.debug('checking channel')
             if not ch["messages"]:
                 continue
-            current_time = time.time()
-            if current_time < ch["next_send_time"]:
-                continue
-            chn = self.client.get_channel(channel_id)
-            if not chn or not isinstance(chn, discord.TextChannel):
-                continue
-            s = "\n".join(ch["messages"])
-            await chn.send(
-                s, suppress_embeds=True, allowed_mentions=discord.AllowedMentions.none()
-            )
-            ch["next_send_time"] = current_time + 1
-            ch["messages"] = []
-        # logger.debug('checked sockets')
+
+            await self.send_messages_to_discord_channel(channel_id, ch["messages"])
+
+    async def send_messages_to_discord_channel(self, channel_id: int, msgs: List[str]):
+        ch = self.channels[channel_id]
+        ch_config = self.server_config.get_channel(channel_id)
+
+        if ch_config.use_webhook:
+            for msg in ch["messages"]:
+                await self.send_message_via_webhook(channel_id, msg)
+        else:
+            # send messages normally
+            await self.send_messages_via_send(channel_id)
+
+    async def send_message_via_webhook(self, channel_id: int, msg: str):
+        pass
+
+    async def send_messages_via_send(self, channel_id: int):
+        ch = self.channels[channel_id]
+        current_time = time.time()
+        if current_time < ch["next_send_time"]:
+            return
+        chn = self.client.get_channel(channel_id)
+        if not chn or not isinstance(chn, discord.TextChannel):
+            return
+        s = "\n".join(ch["messages"])
+        await chn.send(
+            s, suppress_embeds=True, allowed_mentions=discord.AllowedMentions.none()
+        )
+        ch["next_send_time"] = current_time + 1
+        ch["messages"] = []
 
     def message_from_discord(self, message: discord.Message):
         """

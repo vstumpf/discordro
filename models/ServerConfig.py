@@ -1,9 +1,25 @@
 import logging
+from typing import List
 
 import db
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
+
+def str2bool(v: str) -> bool:
+    return v.lower() in ("true", "1")
+
+
+class ChannelConfig:
+    def __init__(self):
+        self.use_webhook: bool = False
+
+    @staticmethod
+    def from_dict(cd: dict[str, str]) -> "ChannelConfig":
+        config = ChannelConfig()
+        config.use_webhook = str2bool(cd.get("use_webhook", "False"))
+        return config
 
 
 class ServerConfig:
@@ -14,11 +30,23 @@ class ServerConfig:
     def __init__(self):
         self.itemlink_url: str | None = None
         self.log_channel: int
+        self.channels: dict[int, ChannelConfig] = {}
 
     async def get_config_from_db(self, server_id: int):
         logger.debug("[%d] loading server config", server_id)
         d = await db.get_server_config(server_id=server_id)
+
         self.itemlink_url = d.get("itemlink_url", None)
         if self.itemlink_url is not None:
             logger.debug("[%d] itemlink_url = %s", server_id, self.itemlink_url)
+
         self.log_channel = int(d.get("log_channel", 0))
+
+        ccs = await db.get_channel_configs(server_id)
+        for chan_id in ccs.keys():
+            self.channels[int(chan_id)] = ChannelConfig.from_dict(ccs[chan_id])
+
+    def get_channel(self, channel_id: int) -> ChannelConfig:
+        if channel_id not in self.channels:
+            self.channels[channel_id] = ChannelConfig()
+        return self.channels[channel_id]
