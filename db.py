@@ -289,6 +289,8 @@ WHERE server_id = ?""",
             (str(server_id),),
         ) as cursor:
             for channel_id, name, value in await cursor.fetchall():
+                if channel_id not in d:
+                    d[channel_id] = {}
                 d[channel_id][name] = value
     return d
 
@@ -301,7 +303,7 @@ async def set_channel_config(server_id: int, channel_id: int, name: str, value: 
         await db.execute(
             """
 REPLACE INTO channel_configs(server_id, channel_id, name, value)
-VALUES (?, ?, ?)""",
+VALUES (?, ?, ?, ?)""",
             (str(server_id), str(channel_id), name, value),
         )
         await db.commit()

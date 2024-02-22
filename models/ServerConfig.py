@@ -8,7 +8,7 @@ logger.setLevel(logging.INFO)
 
 
 def str2bool(v: str) -> bool:
-    return v.lower() in ("true", "1")
+    return v.lower() in ("true", "1", "yes")
 
 
 class ChannelConfig:
@@ -19,6 +19,7 @@ class ChannelConfig:
     def from_dict(cd: dict[str, str]) -> "ChannelConfig":
         config = ChannelConfig()
         config.use_webhook = str2bool(cd.get("use_webhook", "False"))
+        logger.debug("use_webhook is %s", config.use_webhook)
         return config
 
 
@@ -44,6 +45,7 @@ class ServerConfig:
 
         ccs = await db.get_channel_configs(server_id)
         for chan_id in ccs.keys():
+            logger.debug("[%d] loading channel config [%s]", server_id, chan_id)
             self.channels[int(chan_id)] = ChannelConfig.from_dict(ccs[chan_id])
 
     def get_channel(self, channel_id: int) -> ChannelConfig:

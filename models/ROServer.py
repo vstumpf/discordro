@@ -87,21 +87,36 @@ class ROServer:
             if not ch["messages"]:
                 continue
 
-            await self.send_messages_to_discord_channel(channel_id, ch["messages"])
+            await self.send_messages_to_discord_channel(channel_id)
 
-    async def send_messages_to_discord_channel(self, channel_id: int, msgs: List[str]):
-        ch = self.channels[channel_id]
+    async def send_messages_to_discord_channel(self, channel_id: int):
         ch_config = self.server_config.get_channel(channel_id)
 
         if ch_config.use_webhook:
-            for msg in ch["messages"]:
-                await self.send_message_via_webhook(channel_id, msg)
+            try:
+                await self.send_messages_via_webhook(channel_id)
+            except:
+                await self.send_messages_via_send(channel_id)
         else:
             # send messages normally
             await self.send_messages_via_send(channel_id)
 
-    async def send_message_via_webhook(self, channel_id: int, msg: str):
-        pass
+    async def send_messages_via_webhook(self, channel_id: int):
+        # first check for webhook
+        chn = self.client.get_channel(channel_id)
+        if not chn or not isinstance(chn, discord.TextChannel):
+            return
+        webhooks = await chn.webhooks()
+        for webhook in webhooks:
+            if webhook.name != "TrogBotWebhook":
+                continue
+            for msg in self.channels[channel_id]["messages"]:
+                split_s = msg.split(" : ", 1)
+                if len(split_s) > 1:
+                    await webhook.send(split_s[1], username=split_s[0])
+                else:
+                    await webhook.send(msg)
+            self.channels[channel_id]["messages"] = []
 
     async def send_messages_via_send(self, channel_id: int):
         ch = self.channels[channel_id]

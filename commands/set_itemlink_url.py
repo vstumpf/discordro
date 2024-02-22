@@ -47,6 +47,7 @@ async def set_itemlink_url(interaction: discord.Interaction, url: str | None):
         await interaction.followup.send(
             "This discord server has not been set up yet. Run /setup first"
         )
+        return
 
     await db.set_server_config(interaction.guild.id, "itemlink_url", url or "")
 

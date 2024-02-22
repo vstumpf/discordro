@@ -43,6 +43,7 @@ async def set_log_channel(interaction: discord.Interaction):
         await interaction.followup.send(
             "This discord server has not been set up yet. Run /setup first"
         )
+        return
 
     await db.set_server_config(
         interaction.guild.id, "log_channel", str(interaction.channel.id)
