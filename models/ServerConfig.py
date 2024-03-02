@@ -1,6 +1,4 @@
 import logging
-from typing import List
-
 import db
 
 logger = logging.getLogger(__name__)

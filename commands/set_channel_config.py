@@ -106,7 +106,5 @@ async def set_channel_config(
     # We overrided the bot class with MyClient, so we can use reload_server_config here
     # however, I have no clue how to fix pylint, so we have to ignore it
     await interaction.client.reload_server_config(interaction.guild.id)  # type: ignore
-    await interaction.followup.send(
-        f"The base url has been set. [{config}] is: [{value}]"
-    )
+    await interaction.followup.send(f"[{config}] is now `{value}`")
     await update_server_info(interaction)
