@@ -142,7 +142,10 @@ class SocketDataHandler:
             return
         logger.debug("Closing handler for %s!", self.writer.get_extra_info("peername"))
         self.writer.close()
-        await self.writer.wait_closed()
+        try:
+            await self.writer.wait_closed()
+        except ConnectionResetError:
+            pass
         self.ro.on_close()
         del self.ro
 
