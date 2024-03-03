@@ -81,6 +81,9 @@ async def set_channel_config(
         try:
             webhooks = await channel.webhooks()
         except discord.Forbidden:
+            logger.exception(
+                "Failed to look at webhooks for server [%d]", interaction.guild_id
+            )
             await interaction.followup.send(
                 "Failed to create the webhook, you need to give me `manage webhooks` permission"
             )
@@ -98,11 +101,17 @@ async def set_channel_config(
                     name="TrogBotWebhook", reason="Created for TrogBot"
                 )
             except discord.Forbidden:
+                logger.exception(
+                    "Failed to create webhooks for server [%d]", interaction.guild_id
+                )
                 await interaction.followup.send(
                     "Failed to create the webhook, you need to give me `manage webhooks` permission"
                 )
                 return
             except:
+                logger.exception(
+                    "Failed to create webhooks for server [%d]", interaction.guild_id
+                )
                 await interaction.followup.send(
                     "Failed to create webhook, ask nitrous why"
                 )
