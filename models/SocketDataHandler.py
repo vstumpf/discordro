@@ -58,7 +58,14 @@ class SocketDataHandler:
         asyncio callback for read
         """
         while self.should_run():
-            data = await self.reader.read(1024)
+            try:
+                data = await self.reader.read(1024)
+            except ConnectionResetError as e:
+                logger.debug(
+                    "Received ConnectionResetError for server %d", self.ro.server_id
+                )
+                self.mark_for_close()
+                return
             # logger.debug(f"read {len(data)} bytes!")
             self.rfifo.extend(data)
 

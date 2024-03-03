@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import struct
+import discord
 from typing import TYPE_CHECKING
 
 from .Packet import ZDPacket
@@ -44,10 +45,11 @@ class ZDRequestMsg(ZDPacket):
 
         try:
             chan_id = await ro.get_request_channel_for_accountid(self.account_id)
-        except RuntimeError:
+        except discord.DiscordException:
             await ro.log_to_channel(
                 "@request handling failed, here's the message: " f"{self.message}"
             )
+            return 0
 
         if chan_id not in ro.channels:
             return 1

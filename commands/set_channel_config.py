@@ -77,7 +77,14 @@ async def set_channel_config(
         # check_perms
 
         # do we have the webhook?
-        webhooks = await channel.webhooks()
+        webhooks = []
+        try:
+            webhooks = await channel.webhooks()
+        except discord.Forbidden:
+            await interaction.followup.send(
+                "Failed to create the webhook, you need to give me `manage webhooks` permission"
+            )
+            return
         found = False
         for webhook in webhooks:
             if webhook.name == "TrogBotWebhook":

@@ -283,7 +283,7 @@ class ROServer:
                     reason="Creating channel for request",
                 )
             ).id
-        except RuntimeError:
+        except discord.Forbidden:
             await self.log_to_channel(
                 "Failed to create a new channel for request. "
                 "There is a maximum of 50 channels in a category, you might have to delete some."
