@@ -28,6 +28,7 @@ class ServerConfig:
 
     def __init__(self):
         self.itemlink_url: str | None = None
+        self.avatar_url: str | None = None
         self.log_channel: int
         self.channels: dict[int, ChannelConfig] = {}
 
@@ -40,6 +41,10 @@ class ServerConfig:
             logger.debug("[%d] itemlink_url = %s", server_id, self.itemlink_url)
 
         self.log_channel = int(d.get("log_channel", 0))
+
+        self.avatar_url = d.get("avatar_url", None)
+        if self.avatar_url is not None:
+            logger.debug("[%d] avatar_url = %s", server_id, self.avatar_url)
 
         ccs = await db.get_channel_configs(server_id)
         for chan_id in ccs.keys():

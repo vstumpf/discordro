@@ -34,7 +34,7 @@ async def set_channel_config(
     interaction: discord.Interaction, channel: TextChannel, config: str, value: str
 ):
     """
-    Set the itemlink url for a discord server.
+    Set channel config for a channel.
     """
 
     if interaction.guild is None:

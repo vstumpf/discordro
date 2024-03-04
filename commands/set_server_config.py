@@ -1,0 +1,90 @@
+import logging
+
+from discord import TextChannel, app_commands
+import discord
+
+import db
+
+from commands.utils import update_server_info
+
+logger = logging.getLogger(__name__)
+
+
+usable_configs = ("avatar_url",)
+
+boolean_options = ("true", "false", "yes", "no", "1", "0")
+
+
+def str2bool(v: str) -> bool:
+    return v.lower() in ("true", "1", "yes")
+
+
+@app_commands.command(description="Set configuration for the server")
+@app_commands.describe(
+    config="The specific configuration to change",
+    value="The value of the configuration. Leave blank to unset",
+)
+@app_commands.choices(
+    config=[
+        app_commands.Choice(name="avatar_url", value="avatar_url"),
+    ]
+)
+async def set_server_config(
+    interaction: discord.Interaction, config: str, value: str | None
+):
+    """
+    Set the server config
+    """
+
+    if interaction.guild is None:
+        await interaction.response.send_message(
+            "Somehow guild is None, report this", ephemeral=True
+        )
+        return
+
+    if interaction.user.id != interaction.guild.owner_id:
+        await interaction.response.send_message(
+            "You're not the owner of this discord!", ephemeral=True
+        )
+        return
+
+    if config not in usable_configs:
+        await interaction.response.send_message(
+            f"config must be one of [{','.join(usable_configs)}]"
+        )
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    token = await db.get_token_for_server(interaction.guild.id)
+    if not token:
+        await interaction.followup.send(
+            "This discord server has not been set up yet. Run /setup first"
+        )
+        return
+
+    if config == "avatar_url":
+        if value and not value.startswith("http"):
+            await interaction.followup.send(
+                "The link must start with `http://` or `https://`"
+            )
+            return
+
+    if value:
+        await db.set_server_config(interaction.guild.id, config, value)
+        await interaction.followup.send(f"[{config}] is now `{value}`")
+    else:
+        configs = await db.get_server_config(interaction.guild.id)
+        if "avatar_url" in configs:
+            old_value = configs["avatar_url"]
+            await interaction.followup.send(
+                f"[{config}] is unset, old value is [{old_value}]"
+            )
+        else:
+            await interaction.followup.send(f"[{config}] is now `{value}`")
+        await db.unset_server_config(interaction.guild.id, config)
+
+    # We overrided the bot class with MyClient, so we can use reload_server_config here
+    # however, I have no clue how to fix pylint, so we have to ignore it
+    await interaction.client.reload_server_config(interaction.guild.id)  # type: ignore
+    await update_server_info(interaction)

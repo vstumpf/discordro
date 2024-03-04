@@ -274,6 +274,20 @@ VALUES (?, ?, ?)""",
         await db.commit()
 
 
+async def unset_server_config(server_id: int, name: str):
+    """
+    Save a config for this server
+    """
+    async with connect() as db:
+        await db.execute(
+            """
+DELETE FROM server_configs
+WHERE (server_id = ? AND name = ?)""",
+            (str(server_id), name),
+        )
+        await db.commit()
+
+
 async def get_channel_configs(server_id: int) -> dict[str, dict[str, str]]:
     """
     Get all configs for this server

@@ -17,6 +17,7 @@ from commands.set_itemlink_url import set_itemlink_url
 from commands.set_log_channel import set_log_channel
 from commands.set_channel_config import set_channel_config
 from commands.get_channel_id import get_channel_id
+from commands.set_server_config import set_server_config
 from commands.setup import setup
 from commands.generate_token import generate_token
 from commands.help import help_command
@@ -50,6 +51,7 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(set_log_channel)
         self.tree.add_command(get_channel_id)
         self.tree.add_command(set_channel_config)
+        self.tree.add_command(set_server_config)
         # add command to delete a request channel in the request category
 
         self.disserver2ROserver: dict[int, ROServer] = {}

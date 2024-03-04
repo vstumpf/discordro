@@ -1,6 +1,7 @@
 import logging
 import re
 import time
+import urllib.parse
 from typing import TYPE_CHECKING, Any, Union, List
 import discord
 
@@ -96,6 +97,7 @@ class ROServer:
             try:
                 await self.send_messages_via_webhook(channel_id)
             except:
+                logger.exception("Webhook failed, sending normally")
                 await self.send_messages_via_send(channel_id)
         else:
             # send messages normally
@@ -110,10 +112,18 @@ class ROServer:
         for webhook in webhooks:
             if webhook.name != "TrogBotWebhook":
                 continue
+            server_avatar_url = self.server_config.avatar_url
             for msg in self.channels[channel_id]["messages"]:
                 split_s = msg.split(" : ", 1)
                 if len(split_s) > 1:
-                    await webhook.send(split_s[1], username=split_s[0])
+                    avatar_url = discord.utils.MISSING
+                    if server_avatar_url:
+                        avatar_url = server_avatar_url + urllib.parse.quote(split_s[0])
+                    await webhook.send(
+                        split_s[1],
+                        username=split_s[0],
+                        avatar_url=avatar_url,
+                    )
                 else:
                     await webhook.send(msg)
             self.channels[channel_id]["messages"] = []
