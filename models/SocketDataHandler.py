@@ -155,7 +155,8 @@ class SocketDataHandler:
         """
         if self.reader.at_eof():
             return False
-        if self.ro.state == ROServer.STATE_CLOSED:
+
+        if not self.ro or self.ro.state == ROServer.STATE_CLOSED:
             return False
         return True
 

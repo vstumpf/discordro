@@ -134,7 +134,7 @@ async def create_tables() -> bool:
             channel_id TEXT,
             name TEXT,
             value TEXT,
-            PRIMARY KEY(server_id, name)
+            PRIMARY KEY(server_id, channel_id, name)
         )
         """
         )
