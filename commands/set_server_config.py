@@ -10,7 +10,7 @@ from commands.utils import update_server_info
 logger = logging.getLogger(__name__)
 
 
-usable_configs = ("avatar_url",)
+usable_configs = ("avatar_url", "text_encoding")
 
 boolean_options = ("true", "false", "yes", "no", "1", "0")
 
@@ -29,7 +29,7 @@ def str2bool(v: str) -> bool:
 @app_commands.choices(
     config=[
         app_commands.Choice(name="avatar_url", value="avatar_url"),
-        app_commands.Choice(name="channel_encoding", value="text_encoding"),
+        app_commands.Choice(name="text_encoding", value="text_encoding"),
     ]
 )
 async def set_server_config(

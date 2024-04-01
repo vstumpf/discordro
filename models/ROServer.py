@@ -164,9 +164,13 @@ class ROServer:
                 message.clean_content,
             )
 
+            encoding = self.server_config.text_encoding
+            if not encoding:
+                encoding = "utf8"
             pkt = DZRequestResponse(
                 self.channels[message.channel.id]["request"],
                 self.process_message_content(msg),
+                encoding,
             )
         else:
             encoding = self.server_config.text_encoding
