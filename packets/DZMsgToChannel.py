@@ -32,11 +32,18 @@ class DZMsgToChannel(DZPacket):
     fmt = "<HHQ24s%ss"
     fmt_len = -1
 
-    def __init__(self, channel: int, username: str, discriminator: str, message: str):
+    def __init__(
+        self,
+        channel: int,
+        username: str,
+        discriminator: str,
+        message: str,
+        encoding: str,
+    ):
         super().__init__()
         self.channel = channel
         self.set_username(username, discriminator)
-        self.set_message(message)
+        self.set_message(message, encoding)
 
     def pack(self) -> bytes:
         pkt_len = 2 + 2 + 8 + (USERNAME_MAX + 1) + len(self.message) + 1
@@ -61,11 +68,12 @@ class DZMsgToChannel(DZPacket):
             )
         self.username = username
 
-    def set_message(self, msg: str) -> None:
+    def set_message(self, msg: str, encoding: str) -> None:
         """
         Set the message of the packet
         """
-        message = rem_uni(emoji.demojize(msg)).encode("latin-1", errors="replace")
+        message = rem_uni(emoji.demojize(msg))
+        message = message.encode(encoding, errors="replace")
         if len(message) > MESSAGE_MAX:
             logger.warning("Message is too long, truncating")
             message = message[:MESSAGE_MAX]

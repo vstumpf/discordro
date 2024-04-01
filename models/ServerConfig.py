@@ -30,6 +30,7 @@ class ServerConfig:
         self.itemlink_url: str | None = None
         self.avatar_url: str | None = None
         self.log_channel: int
+        self.text_encoding: str | None = None
         self.channels: dict[int, ChannelConfig] = {}
 
     async def get_config_from_db(self, server_id: int):
@@ -45,6 +46,8 @@ class ServerConfig:
         self.avatar_url = d.get("avatar_url", None)
         if self.avatar_url is not None:
             logger.debug("[%d] avatar_url = %s", server_id, self.avatar_url)
+
+        self.text_encoding = d.get("text_encoding", None)
 
         ccs = await db.get_channel_configs(server_id)
         for chan_id in ccs.keys():

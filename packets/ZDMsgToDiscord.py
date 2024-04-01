@@ -32,18 +32,13 @@ class ZDMsgToDiscord(ZDPacket):
     def __init__(self, data: bytearray):
         super().__init__(data)
         self.channel: int = 0
-        self.message: str = ""
+        self.message: bytes = bytes()
         self.my_fmt: str = self.fmt % (self.get_var_len_buffer(data) - 12)
         self.unpack()
 
     def unpack(self) -> None:
         _, _, self.channel, message = struct.unpack(self.my_fmt, self.data)
-        try:
-            self.message = message.split(b"\0", 1)[0].decode("utf8")
-        except UnicodeDecodeError:
-            self.message = message.split(b"\0", 1)[0].decode("latin-1")
-
-        self.message = escape_markdown(self.message)
+        self.message = message.split(b"\0", 1)[0]
 
     async def parse(self, ro: ROServer) -> int:
         if not self.channel:
@@ -53,20 +48,33 @@ class ZDMsgToDiscord(ZDPacket):
         if self.channel not in ro.channels:
             return 1
 
-        matches = self.iteml_regex.findall(self.message)
+        encoding = ro.server_config.text_encoding
+        if not encoding:
+            encoding = "latin-1"
+        fallback = "utf8"
+
+        # decode from bytes
+        msg = ""
+        try:
+            msg = self.message.decode(encoding)
+        except UnicodeDecodeError:
+            msg = self.message.decode(fallback, errors="replace")
+
+        msg = escape_markdown(msg)
+        matches = self.iteml_regex.findall(msg)
 
         for match in matches:
             if ro.server_config.itemlink_url:
                 link = urllib.parse.quote(match[0])
                 # this is a hack to fix discord stripping the escaped % character
-                link = re.sub(r'%25', '%2525', link)
-                self.message = self.iteml_regex.sub(r'[<\2>]('+ ro.server_config.itemlink_url + link + ')', self.message, 1)
+                link = re.sub(r"%25", "%2525", link)
+                msg = self.iteml_regex.sub(
+                    r"[<\2>](" + ro.server_config.itemlink_url + link + ")", msg, 1
+                )
             else:
-                self.message = self.iteml_regex.sub(r'<\2>', self.message, 1)
-        logger.debug(
-            "Good packet! Channel: [%d] | Message: [%s]", self.channel, self.message
-        )
+                msg = self.iteml_regex.sub(r"<\2>", msg, 1)
+        logger.debug("Good packet! Channel: [%d] | Message: [%s]", self.channel, msg)
 
-        ro.channels[self.channel]["messages"].append(self.message)
+        ro.channels[self.channel]["messages"].append(msg)
 
         return 0

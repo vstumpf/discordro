@@ -1,6 +1,6 @@
 import logging
 
-from discord import TextChannel, app_commands
+from discord import app_commands
 import discord
 
 import db
@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 usable_configs = ("avatar_url",)
 
 boolean_options = ("true", "false", "yes", "no", "1", "0")
+
+codec_options = ("ascii", "cp1251", "latin-1")
 
 
 def str2bool(v: str) -> bool:
@@ -27,6 +29,7 @@ def str2bool(v: str) -> bool:
 @app_commands.choices(
     config=[
         app_commands.Choice(name="avatar_url", value="avatar_url"),
+        app_commands.Choice(name="channel_encoding", value="text_encoding"),
     ]
 )
 async def set_server_config(
@@ -69,14 +72,20 @@ async def set_server_config(
                 "The link must start with `http://` or `https://`"
             )
             return
+    elif config == "text_encoding":
+        if value not in codec_options:
+            await interaction.followup.send(
+                f"The value must be one of [{','.join(codec_options)}]"
+            )
+            return
 
     if value:
         await db.set_server_config(interaction.guild.id, config, value)
         await interaction.followup.send(f"[{config}] is now `{value}`")
     else:
         configs = await db.get_server_config(interaction.guild.id)
-        if "avatar_url" in configs:
-            old_value = configs["avatar_url"]
+        if config in configs:
+            old_value = configs[config]
             await interaction.followup.send(
                 f"[{config}] is unset, old value is [{old_value}]"
             )
