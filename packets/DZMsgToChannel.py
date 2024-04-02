@@ -72,12 +72,12 @@ class DZMsgToChannel(DZPacket):
         """
         Set the message of the packet
         """
-        message = rem_uni(emoji.demojize(msg))
-        message = message.encode(encoding, errors="replace")
+        message = emoji.demojize(msg)
+        self.message = message.encode(encoding, errors="replace")
         if len(message) > MESSAGE_MAX:
             logger.warning("Message is too long, truncating")
-            message = message[:MESSAGE_MAX]
-        self.message = message
+            self.message = self.message[:MESSAGE_MAX]
+
 
     def set_channel(self, channel: int) -> None:
         """
