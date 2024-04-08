@@ -10,7 +10,7 @@ from commands.utils import update_server_info
 logger = logging.getLogger(__name__)
 
 
-usable_configs = ("avatar_url", "text_encoding")
+usable_configs = ("avatar_url", "text_encoding", "use_nickname")
 
 boolean_options = ("true", "false", "yes", "no", "1", "0")
 
@@ -30,6 +30,7 @@ def str2bool(v: str) -> bool:
     config=[
         app_commands.Choice(name="avatar_url", value="avatar_url"),
         app_commands.Choice(name="text_encoding", value="text_encoding"),
+        app_commands.Choice(name="use_nickname", value="use_nickname"),
     ]
 )
 async def set_server_config(
@@ -76,6 +77,13 @@ async def set_server_config(
         if value not in codec_options:
             await interaction.followup.send(
                 f"The value must be one of [{','.join(codec_options)}]"
+            )
+            return
+    elif config == "use_nickname":
+        value = value.lower()
+        if value not in boolean_options:
+            await interaction.response.send_message(
+                f"config must be one of [{','.join(boolean_options)}]"
             )
             return
 

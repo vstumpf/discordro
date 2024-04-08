@@ -178,10 +178,10 @@ class ROServer:
                 encoding = "utf8"
             pkt = DZMsgToChannel(
                 message.channel.id,
-                message.author.name,
-                message.author.discriminator,
+                message.author,
                 self.process_message_content(message.clean_content),
                 encoding,
+                self.server_config.use_nickname,
             )
         self.sd.send_packet(pkt)
 

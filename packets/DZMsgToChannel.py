@@ -1,6 +1,7 @@
 import logging
 import string
 import struct
+import discord
 
 import emoji
 
@@ -35,14 +36,14 @@ class DZMsgToChannel(DZPacket):
     def __init__(
         self,
         channel: int,
-        username: str,
-        discriminator: str,
+        author: discord.Member,
         message: str,
         encoding: str,
+        use_nickname: bool,
     ):
         super().__init__()
         self.channel = channel
-        self.set_username(username, discriminator)
+        self.set_username(author, use_nickname)
         self.set_message(message, encoding)
 
     def pack(self) -> bytes:
@@ -53,15 +54,19 @@ class DZMsgToChannel(DZPacket):
         )
         return self.data
 
-    def set_username(self, uname: str, discri: str) -> None:
+    def set_username(self, author: discord.Member, use_nickname: bool) -> None:
         """
         Set the username of the packet
         """
-        username = rem_uni(uname).encode("ascii")
-        discriminator = discri.encode("ascii")
+        username = ""
+        if use_nickname:
+            username = "@".encode("ascii") + rem_uni(author.display_name).encode("ascii")
+        else:
+            username = rem_uni(author.name).encode("ascii")
+            discriminator = author.discriminator.encode("ascii")
+            username = username[:(USERNAME_MAX - len(discriminator) - 1)] + "#".encode("ascii") + discriminator
 
-        # truncate username to DISCORD_USERNAME_MAX
-        username = username[:DISCORD_USERNAME_MAX] + "#".encode("ascii") + discriminator
+        username = username[:USERNAME_MAX]
         if len(username) > USERNAME_MAX:
             raise RuntimeError(
                 f"Username must be no more than {USERNAME_MAX} characters"
