@@ -49,7 +49,7 @@ async def setup(
 
     token = await db.get_token_for_server(interaction.guild.id)
     if not token:
-        token = await db.generate_token(interaction.guild.id, 100)
+        token = await db.generate_token(interaction.guild.id, 99999)
         logchn = interaction.client.get_channel(log_channel)
         log = (
             f"Created a token for [{interaction.guild.name}] by "
@@ -85,9 +85,7 @@ Create `conf/import/discord_conf.txt` and add the following:
 ```
 {conf}
 ```
-If you need to add any more channels, use the same format. Limit of 5 channels.
-The token is only valid for discord servers of less than 100 users.
-If you need more, you will have to enroll in a subscription."""
+If you need to add any more channels, use the same format. Limit of 5 channels."""
     )
 
     await interaction.followup.send(msg)

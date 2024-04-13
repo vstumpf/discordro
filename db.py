@@ -40,11 +40,11 @@ async def check_token(server_id: int, members: int, token: str) -> tuple[int, bo
                     logger.error("server_id doesn't match")
                     return 2, False
 
-                if members > _max_members:
-                    logger.warning(
-                        "Max members %d is less than %d", _max_members, members
-                    )
-                    return 3, False
+                # if members > _max_members:
+                #     logger.warning(
+                #         "Max members %d is less than %d", _max_members, members
+                #     )
+                #     return 3, False
 
                 logger.debug("Token and server_id found!")
                 return 0, _is_premium == 1
