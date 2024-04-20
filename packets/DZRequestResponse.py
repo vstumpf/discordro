@@ -45,7 +45,7 @@ class DZRequestResponse(DZPacket):
         """
         Set the message of the packet
         """
-        message = rem_uni(emoji.demojize(msg)).encode(encoding, errors="replace")
+        message = emoji.demojize(msg).encode(encoding, errors="replace")
         if len(message) > CHAT_SIZE_MAX:
             logger.warning("Message is too long, truncating")
             message = message[:CHAT_SIZE_MAX]

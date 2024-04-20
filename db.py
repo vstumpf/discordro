@@ -151,6 +151,17 @@ async def create_tables() -> bool:
         """
         )
 
+        
+        await db.execute(
+            """
+        CREATE TABLE IF NOT EXISTS server_features (
+            server_id TEXT,
+            feature_id INTEGER,
+            PRIMARY KEY(server_id, feature_id)
+        )
+        """
+        )
+
         await db.commit()
     return True
 
@@ -343,5 +354,45 @@ WHERE
                 server_info.owner_id,
                 server_info.owner_name,
             ),
+        )
+        await db.commit()
+
+
+async def get_server_features(server_id: int) -> List[int]:
+    """
+    Return all features for this server
+    """
+    l: List[int] = []
+    async with connect() as db:
+        async with db.execute(
+            """
+SELECT feature_id
+FROM server_features
+WHERE
+    server_id = ?""",
+            (str(server_id),),
+        ) as cursor:
+            for (feature,) in await cursor.fetchall():
+                l.append(feature)
+    return l
+
+
+async def set_server_feature(server_id: int, feature: int):
+    async with connect() as db:
+        await db.execute(
+            """
+REPLACE INTO server_features(server_id, feature_id)
+VALUES (?, ?)""",
+            (str(server_id), feature)
+        )
+        await db.commit()
+
+async def unset_server_feature(server_id: int, feature: int):
+    async with connect() as db:
+        await db.execute(
+            """
+DELETE FROM server_features
+WHERE (server_id = ? AND feature_id = ?)""",
+            (str(server_id), feature)
         )
         await db.commit()

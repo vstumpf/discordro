@@ -8,6 +8,7 @@ import discord
 import db
 
 from models.ServerConfig import ServerConfig
+from models.Features import get_features_from_db, FeatureEnum
 
 from packets.DZMsgToChannel import DZMsgToChannel
 from packets.DZRequestResponse import DZRequestResponse
@@ -39,6 +40,7 @@ class ROServer:
         self.server_id = 0
         self.request_category = 0
         self.is_premium = False
+        self.features: List[FeatureEnum] = []
         self.server_config: ServerConfig = ServerConfig()
 
     def __del__(self):
@@ -62,11 +64,11 @@ class ROServer:
             logger.error("Guild member count failed for %d, assuming 0", server_id)
             members = 0
 
-        err_code, is_premium = await db.check_token(server_id, members, token)
+        err_code, _ = await db.check_token(server_id, members, token)
 
         if err_code == 0:
             self.server_id = server_id
-            self.is_premium = is_premium
+            self.features = await get_features_from_db(server_id)
 
             await self.fetch_request_channels()
             await self.server_config.get_config_from_db(server_id=server_id)
@@ -158,9 +160,8 @@ class ROServer:
             return
 
         if "request" in self.channels[message.channel.id]:
-            msg = "%s(%s): %s" % (
+            msg = "%s: %s" % (
                 message.author.display_name,
-                message.author.name,
                 message.clean_content,
             )
 
@@ -254,7 +255,7 @@ class ROServer:
         4 - we don't have manage channel permissions
         5 - you aint premium
         """
-        if not self.is_premium:
+        if FeatureEnum.REQUEST_CATEGORIES not in self.features:
             return 5
 
         chn = self.client.get_channel(category_id)

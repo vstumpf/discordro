@@ -23,6 +23,8 @@ from commands.generate_token import generate_token
 from commands.help import help_command
 from commands.usercount import usercount
 from commands.sync import sync
+from commands.enable_feature import enable_feature
+from commands.disable_feature import disable_feature
 
 if TYPE_CHECKING:
     from models.ROServer import ROServer
@@ -44,6 +46,8 @@ class MyClient(discord.ext.commands.Bot):
 
         self.tree.add_command(generate_token, guild=discord.Object(id=admin_guild))
         self.tree.add_command(sync, guild=discord.Object(id=admin_guild))
+        self.tree.add_command(enable_feature, guild=discord.Object(id=admin_guild))
+        self.tree.add_command(disable_feature, guild=discord.Object(id=admin_guild))
         self.tree.add_command(setup)
         self.tree.add_command(help_command)
         self.tree.add_command(usercount)
