@@ -45,8 +45,6 @@ class ZDMsgToDiscord(ZDPacket):
             return 1
         if not self.message:
             return 1
-        if self.channel not in ro.channels:
-            return 1
 
         encoding = ro.server_config.text_encoding
         if not encoding:
