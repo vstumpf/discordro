@@ -159,6 +159,10 @@ class ROServer:
             # this should already be checked, but make sure
             return
 
+        if self.channels[message.channel.id].get("broadcast_only", False):
+            # if we only broadcast to discord, then don't listen to the channels here
+            return
+
         if "request" in self.channels[message.channel.id]:
             msg = "%s: %s" % (
                 message.author.display_name,
@@ -211,7 +215,7 @@ class ROServer:
         logger.info("Closing ROServer")
         self.client.stop_listening_server(self.server_id)
 
-    def add_channel(self, channel_id: int, account_id: Union[int, None] = None) -> int:
+    def add_channel(self, channel_id: int, account_id: Union[int, None] = None, broadcast_only: bool = False) -> int:
         """
         Try to add channel
 
@@ -237,6 +241,7 @@ class ROServer:
         self.channels[channel_id] = {
             "messages": [],
             "next_send_time": time.time(),
+            "broadcast_only": broadcast_only
         }
 
         if account_id:
