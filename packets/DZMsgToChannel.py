@@ -43,7 +43,7 @@ class DZMsgToChannel(DZPacket):
     ):
         super().__init__()
         self.channel = channel
-        self.set_username(author, use_nickname)
+        self.set_username(author, use_nickname, encoding)
         self.set_message(message, encoding)
 
     def pack(self) -> bytes:
@@ -54,13 +54,14 @@ class DZMsgToChannel(DZPacket):
         )
         return self.data
 
-    def set_username(self, author: discord.Member, use_nickname: bool) -> None:
+    def set_username(self, author: discord.Member, use_nickname: bool, encoding: str) -> None:
         """
         Set the username of the packet
         """
         username = ""
         if use_nickname:
-            username = "@".encode("ascii") + rem_uni(author.display_name).encode("ascii")
+            nick = author.display_name.encode(encoding, errors="replace")
+            username = "@".encode(encoding) + nick
         else:
             username = rem_uni(author.name).encode("ascii")
             discriminator = author.discriminator.encode("ascii")
