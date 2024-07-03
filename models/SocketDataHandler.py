@@ -51,7 +51,7 @@ class SocketDataHandler:
         self.rfifo = bytearray()
         self.wfifo = bytearray()
 
-        self.ro = ROServer(socket_data=self, client=client)
+        self.ro = ROServer(socket_data=self, client=client, metrics=client.metrics)
 
     async def read(self):
         """

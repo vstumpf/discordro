@@ -13,6 +13,8 @@ from models.ServerInfo import ServerInfo
 
 from config import admin_guild
 
+from metrics import Metrics
+
 from commands.set_itemlink_url import set_itemlink_url
 from commands.set_log_channel import set_log_channel
 from commands.set_channel_config import set_channel_config
@@ -58,6 +60,8 @@ class MyClient(discord.ext.commands.Bot):
         self.tree.add_command(set_server_config)
         # add command to delete a request channel in the request category
 
+        self.metrics = Metrics()
+
         self.disserver2ROserver: dict[int, ROServer] = {}
 
     async def on_ready(self):
@@ -73,6 +77,9 @@ class MyClient(discord.ext.commands.Bot):
         addrs = ", ".join(str(sock.getsockname()) for sock in server.sockets)
         logger.info("Serving tcp on %s", addrs)
 
+        self.metrics.start_server()
+        self.metrics.connected_servers.set(len(self.disserver2ROserver))
+
         for guild in self.guilds:
             await self.update_server_info(guild)
 
@@ -87,6 +94,8 @@ class MyClient(discord.ext.commands.Bot):
         if message.webhook_id:
             return
 
+        self.metrics.total_messages_from_discord.inc()
+
         server = self.disserver2ROserver.get(message.guild.id, None)
 
         if not server:
@@ -99,6 +108,7 @@ class MyClient(discord.ext.commands.Bot):
         Add the server listening
         """
         self.disserver2ROserver[server_id] = server
+        self.metrics.connected_servers.set(len(self.disserver2ROserver))
 
     def stop_listening_server(self, server_id: int):
         """
@@ -106,6 +116,7 @@ class MyClient(discord.ext.commands.Bot):
         """
         if server_id in self.disserver2ROserver:
             del self.disserver2ROserver[server_id]
+        self.metrics.connected_servers.set(len(self.disserver2ROserver))
 
     async def start_server(self, host, port):
         """

@@ -17,6 +17,7 @@ from packets.Packet import ZDPacket
 if TYPE_CHECKING:
     from .SocketDataHandler import SocketDataHandler
     from client import MyClient
+    from metrics import Metrics
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ class ROServer:
     STATE_ACTIVE = 2
     STATE_CLOSED = 3
 
-    def __init__(self, *, socket_data: "SocketDataHandler", client: "MyClient"):
+    def __init__(self, *, socket_data: "SocketDataHandler", client: "MyClient", metrics: "Metrics"):
         self.client = client
         self.sd = socket_data
         self.state = ROServer.STATE_NEW
@@ -42,6 +43,7 @@ class ROServer:
         self.is_premium = False
         self.features: List[FeatureEnum] = []
         self.server_config: ServerConfig = ServerConfig()
+        self.metrics = metrics
 
     def __del__(self):
         logger.info("Deleting ROServer")
@@ -151,6 +153,8 @@ class ROServer:
         """
         if self.state != ROServer.STATE_ACTIVE:
             return
+
+        self.metrics.messages_from_discord.labels(**self.get_server_labels()).inc()
 
         if not message.content:
             return
@@ -353,3 +357,6 @@ class ROServer:
             return
 
         await chn.send(message)
+
+    def get_server_labels(self):
+        return self.metrics.make_server_labels(server_id=self.server_id)

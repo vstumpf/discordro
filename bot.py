@@ -34,6 +34,7 @@ async def main():
     Main function
     """
     async with client:
+        # doesn't return
         await client.start(client_token)
 
 
