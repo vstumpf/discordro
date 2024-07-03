@@ -28,6 +28,7 @@ class ServerConfig:
 
     def __init__(self):
         self.itemlink_url: str | None = None
+        self.itemlink_base64: bool = False
         self.avatar_url: str | None = None
         self.log_channel: int
         self.text_encoding: str | None = None
@@ -41,6 +42,8 @@ class ServerConfig:
         self.itemlink_url = d.get("itemlink_url", None)
         if self.itemlink_url is not None:
             logger.debug("[%d] itemlink_url = %s", server_id, self.itemlink_url)
+
+        self.itemlink_base64 = str2bool(d.get("itemlink_base64", "False"))
 
         self.log_channel = int(d.get("log_channel", 0))
 

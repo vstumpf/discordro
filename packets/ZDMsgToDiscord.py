@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import re
 
 import urllib.parse
+import base64
 
 from .Packet import ZDPacket
 
@@ -58,6 +59,7 @@ class ZDMsgToDiscord(ZDPacket):
         try:
             msg = self.message.decode(encoding)
         except UnicodeDecodeError:
+            encoding = fallback
             msg = self.message.decode(fallback, errors="replace")
 
         msg = escape_markdown(msg)
@@ -65,9 +67,15 @@ class ZDMsgToDiscord(ZDPacket):
 
         for match in matches:
             if ro.server_config.itemlink_url:
-                link = urllib.parse.quote(match[0])
-                # this is a hack to fix discord stripping the escaped % character
-                link = re.sub(r"%25", "%2525", link)
+                link = match[0].replace('\\-', '-')
+                if ro.server_config.itemlink_base64:
+                    link = base64.b64encode(link.encode(encoding)).decode(encoding)
+                    link = link.replace('+', '-').replace('/', '_').replace('=', '.')
+                    link += "&base64=true"
+                else:
+                    link = urllib.parse.quote(link)
+                    # this is a hack to fix discord stripping the escaped % character
+                    link = re.sub(r"%25", "%2525", link)
                 msg = self.iteml_regex.sub(
                     r"[<\2>](" + ro.server_config.itemlink_url + link + ")", msg, 1
                 )
