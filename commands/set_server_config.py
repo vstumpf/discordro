@@ -14,7 +14,7 @@ usable_configs = ("avatar_url", "text_encoding", "use_nickname", "itemlink_base6
 
 boolean_options = ("true", "false", "yes", "no", "1", "0")
 
-codec_options = ("ascii", "cp1251", "cp1256", "latin-1", )
+codec_options = ("ascii", "cp1251", "cp1256", "cp950", "latin-1", )
 
 
 def str2bool(v: str) -> bool:
